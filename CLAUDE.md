@@ -1,0 +1,117 @@
+# CallMap (formerly BG QuickCall)
+
+Battleground map and one-click callouts for WoW Forever 1.60.1 (Interface 16001). Version 0.8.2.
+Arathi Basin, Warsong Gulch, Alterac Valley and Battle for the Darkspear Islands.
+
+Also read the global skill `wow-forever-addons` (`C:\Users\stian\.claude\skills\wow-forever-addons`) before changing code. It holds the client facts shared by all of Stian's addons. This file holds what is specific to CallMap.
+
+## Workflow
+
+- **This folder is the source of truth**: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\CallMap`, local git, branch `main`, no remote yet. Don't push or add a remote unless Stian asks.
+- The game loads `_forever_\Interface\AddOns\CallMap`. Never edit there. It is only a deployed copy.
+- Cycle: edit here, commit, deploy, Stian runs `/reload` in game and reports back (Claude can't test in game).
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File "C:\Program Files (x86)\World of Warcraft\_forever_\Interface\CallMap\tools\deploy.ps1"
+  ```
+  `deploy.ps1` mirrors (robocopy /MIR) runtime files to AddOns and skips `.git`, `tools`, `tests`, `dist`, `art`, `branding`, `CHANGELOG.md`, `CURSEFORGE.md`, `LICENSE` and dotfiles. Files deleted here are deleted in AddOns too.
+- Don't develop in the cloud. The old cloud copies (`/mnt/project-files/bg-quickcall`, `/mnt/project-files/callmap`) are history only and older than this folder.
+- New `.lua` files must be added to `CallMap.toc` in load order. `/reload` picks up new files on this client.
+- Bump `## Version` in the .toc and the README heading together.
+- Saved variables and old names: see "Rename compatibility" below.
+
+## Stian's decisions (don't undo without asking)
+
+- **No copied code from other addons, ever** (2026-12-04). Facts and ideas only, written our own way, with the source credited in a comment. Before shipping, check new work against the reference addons with a normalized line diff.
+- **Own branding.** Art is original (see `branding/BRAND.md`), mint `|cff3ddcc4` and amber `|cffffb627`. No Blizzard art or logos.
+- **Nothing is sent automatically.** Every chat post is a real click or keybind on a secure macro button (`/i [Farm] 2 INC`). Addons can't send battleground chat themselves on Forever.
+- **Button sets per battleground** (in `Maps\*.lua`, `calls` and `secondRow`):
+  - Arathi Basin: `1 2 3 4 5+ HELP`, second row `SAFE LOST`.
+  - Warsong Gulch: only `HELP SAFE`, one row. Area calls go stale in combat, where WSG fights happen. Map clicks post EFC location instead.
+  - Alterac Valley: `2 5+ 10+ HELP`, second row `SAFE LOST` (big groups).
+  - Darkspear Islands: `1 2 3 5+ HELP`, second row `SAFE LOST`. No EFC/FC buttons, the flag line shows the carrier (2026-12-01).
+  - Each row shares the full width. Buttons show only the number; the chat text is still "[Farm] 2 INC".
+- **WSG areas are said from your own side**: "Our base", "Mid", "Enemy base" (internally silverwing / mid / warsong).
+- **Base names only on mouse hover** ("Base names on hover", 2026-12-04), so the map stays clean. AV names are shortened ("S. Bunker", "Stonehearth GY").
+- **Timer wording**: AB/DI "[Farm] Horde caps in 0:42", or "[Tower Point] capped in 0:33" when the attacker is unknown. AV is just "[Tower Point] in 0:33" (towers burn, no team, no "caps").
+- **Blank timer when unknown.** A base already contested when you arrive gets no countdown, never a fake 5:00; its ring is drawn whole and dimmed.
+- Teammate dots coloured by class. Your own marker is a small facing arrow (0.6.15: the dot was hard to spot).
+- Anti-spam cooldown 3 s by default (0-15).
+- Public text (README, CurseForge, in-game) reads like a person wrote it: no em dashes, no hype.
+
+## Forever client facts CallMap relies on
+
+Status: **tested** = Stian confirmed in game; otherwise from code, Capping or BattlegroundMapForever and not yet seen by us.
+
+- Interface 16001. Check every API exists (`C_X and C_X.Y`); wrap risky calls in `pcall`.
+- Secret values: names, chat text, class and more can be secret. `Util` wraps `issecretvalue`; treat secret as unknown. Never compare or index a secret.
+- Two-part character names ("Bear Minimum"). Never split names on spaces.
+- Secure frames are locked in combat: the callout buttons keep the base they had when combat started and refresh on `PLAYER_REGEN_ENABLED`. TIMER can't be offered in combat (a secure click can't read the clock). Map can't be panned, zoomed, moved, resized or closed in combat.
+- Map clicks in combat work through a secure snippet that writes the macro at click time (`MapClicks.lua`).
+- Enemy flag carriers get unit tokens `arena1` / `arena2`, so EFC health shows at any range. Macros: `/target [@arena1,harm] arena1; [@arena2,harm] arena2` and `/ping [@arena1,harm] 1; [@arena2,harm] 1`.
+- Match clock: `C_PvP.GetActiveMatchDuration` (the older call is missing on Forever). Used so timers survive `/reload` (fixed in 0.7.1).
+- Flags: `GetNumBattlefieldFlagPositions` + `C_PvP.GetBattlefieldFlagPosition(index, uiMapID)`. Flag events from `CHAT_MSG_BG_SYSTEM_ALLIANCE/_HORDE/_NEUTRAL`.
+- Bases/towers: `C_AreaPoiInfo`. Positions are never hard-coded; seen ones are saved per map in `CallMapDB.objectiveCoords`.
+- Res timer: `GetAreaSpiritHealerTime`. Queue pop timer: `GetBattlefieldPortExpiration`.
+
+## Map data
+
+| | Arathi Basin | Warsong Gulch | Alterac Valley | Darkspear Islands |
+|---|---|---|---|---|
+| instanceIDs | 529, 2107, 1681, 2177 | 489, 2106 | 30, 2197 (Korrak) | 2997 (Capping) |
+| uiMapIDs | 1461, 1366, 93, 837 | 1460, 1339, 92, 859 | 1459, 91, 1537 | not known, learned in first match |
+| Capture time | 60 s | n/a | 300 s (Forever; retail 242) | 60 s |
+| Flag back | n/a | 12 s after capture | n/a | count 20 s, then "any second" for 5 s (measured 20-25 s) |
+| Score widgets | 7467 (double bar, Alliance left), 1645 (bases row) | | | 7467 |
+
+- **AB tick table** (Forever, per team): 1 base +10 every 12 s, 2 bases every 9 s, 3 every 6 s, 4 every 3 s, 5 bases +30 every 1 s. Bonus points ignored. Observed ticks correct it.
+- **AB POI ids**: stables 1612/1613, blacksmith 1617/1618, lumber mill 1622/1623, gold mine 1627/1628, farm 1632/1633 (Alliance/Horde assault).
+- **AB POIIcons blocks** (start index): mine 16, lumber mill 21, blacksmith 26, farm 31, stables 36. Offsets +0 neutral, +1 Alliance assaulting, +2 Alliance held, +3 Horde assaulting, +4 Horde held. Order inside a block is **untested**; chat announcements correct it.
+- **AV icon numbers** (from BattlegroundMapForever, not seen by us): graveyards 15 A owned, 13 H owned, 8 neutral, 4 A assaulting, 14 H assaulting. Towers/bunkers 11 A, 10 H, 9 A assaulting, 12 H assaulting, 55 destroyed. Mines 3 A, 2 H, 1 neutral.
+- **DI POI ids** (Capping): 8768 camp, 8771 ruins, 8772 tower, 8773 cove. 15v15, first to 2000. Flag announcement wording unknown, so the carrier line appears once recognised.
+- **WSG areas**: Silverwing Hold (top, y < 0.27), Mid (subzone "Warsong Gulch" or blank), Warsong Lumber Mill (bottom, y > 0.73).
+
+## Rename compatibility (keep)
+
+- `CallMapDB` is the saved variable. `Config.lua` copies `BGQuickCallDB` into it once (copy only, the old one is left alone).
+- Binding IDs `BGQUICKCALL_*`, `SlashCmdList.BGQUICKCALL` and the click bindings `CLICK BGQuickCallTargetEFC` / `BGQuickCallPingEFC` keep their old names so players' keys survive. `BINDING_HEADER_BGQUICKCALL = "CallMap"`.
+- `/bgqc`, `/callmap` and `/bgquickcall` all work.
+
+## Version history (from project memory, 2026-12-04)
+
+- 0.6.24: estimate from tick math (points per tick and interval from the last two ticks; off-rhythm changes one-off; jumps of 100+ ignored); title estimate to the second, chat post rounded. Bases contested at first sight get `rec.unknownStart` and no countdown. Per-BG window size/zoom in `db.window.views` (WSG 240x330 z1.6, AV 250x420 z2, AB 320x300), pan per map in `db.window.centers`. Click the title to post the estimate. Contested ring of 32 segments in the attacker's colour. Window position saved as screen TOPLEFT with `SetDontSavePosition`. "Win/Loss ~m:ss" for AB and DI. Own marker a 16 px yellow arrow. WSG buttons HELP + SAFE (2026-11-30). WSG carrier area from y-bands, learned samples in `db.zoneSamples`, flag textures in `db.flagTextures`. Text size default 11.
+- 0.6.25 (Capping facts, unverified in game): AB tick table, widgets 7467/1645, bases keyed by POI id, AV capture 300 s, score jumps over 65 = bonus, "Flags back in 0:12", "Gates open in m:ss" from `START_TIMER`.
+- 0.6.26: `QueuePop.lua` "Enter in 0:32" under `PVPReadyDialog` from `GetBattlefieldPortExpiration` (values over 300 are ms, divide by 1000). Option `window.queueTimer`.
+- 0.6.27: `Objectives.known` per match, unseen bases kept 20 s, a new POI at the same spot inherits the record, `/bgqc bases`.
+- 0.6.28: DI buttons 1 2 3 5+ HELP / SAFE LOST, EFC and HELP FC dropped (2026-12-01).
+- 0.6.29: AV short labels, markerScale 0.65, overlapping labels hidden, status "N unknown".
+- 0.6.30: base names on all maps only on mouseover, hovered marker raised.
+- 0.6.31: TIMER in the base click menu (Stian chose per base over a bar button), only for contested bases with a known timer; macro refreshed every 0.25 s.
+- 0.6.32: attacker from `rec.faction`, else opposite of previous owner, else "[X] capped in m:ss".
+- 0.6.33: AV TIMER posts "[X] in m:ss" (`cfg.shortTimer`).
+- 0.7.0 (untested in game): `MapClicks.lua` secure hit buttons on base markers plus `SecureHandlerWrapScript` open the base menu in combat; WSG secure layer posts "[Enemy base] EFC" by clicked third (`cfg.efcClicks`); map frozen in combat; option `callouts.mapClicks`. `Carriers.lua` EFC/FC row (option `callouts.carriers`). `Flags:ScanCarrierMarks` via `UnitPvpClassification`. AV `textureStates`, destroyed keeps the attacker. "Res in". Expected final score. DI flag 20 + 5 s.
+- 0.7.1: `GetBattlefieldInstanceRunTime` is NOT on Forever; match clock from `C_PvP.GetActiveMatchDuration`. Saved assaults older than capture + 5 s are rejected. Menu rows follow `cfg.secondRow` and stretch. No TIMER in combat (restricted environment has no clock).
+- 0.7.2: `Objectives:DeclutterTimers` puts each timer top/bottom/right/left by least overlap (sticky). AV `teammateScale` 0.7. TIMER on its own third row "POST TIMER m:ss".
+- 0.7.3: with no detected base, calls use `BaseDetector:AreaFallback` (`GetSubZoneText`). `Callouts:Arm(true)` on `PLAYER_REGEN_DISABLED` skips anti-spam so buttons never freeze disarmed.
+- 0.8.0: renamed to "CallMap - Battleground Map and Quick Calls".
+- 0.8.1: `CallMap.tga` icon in `## IconTexture`; migration copy only.
+- 0.8.2: keybinding help says Keybindings > CallMap. Rewrote the parts that were near-verbatim from BattlegroundMapForever (carrier health, arena units, macros, MatchSeconds, ResText).
+
+## Reference addons (facts and ideas only)
+
+- REPorter 3.1.1: Alliance is the left score bar; guard for timers when joining late.
+- Capping (BigWigs): widget IDs, AB tick table, AV 300 s, DI POI ids and bonus sizes.
+- BattlegroundMapForever 6.1.8 (MIT, me0wg4ming): AV icon table, arena1/2 carriers, secure macro written at click time by mouse hit-test.
+
+## Open or untested
+
+- Nothing since 0.7.0 has been confirmed in a match. Stian still has to check: map clicks in combat, EFC row, AV icon table, DI flag timer, the score estimate.
+- AB icon order inside each POIIcons block. Which side of the score display is Alliance (`Score.lua`).
+- WSG subzone names (pick the area once from the title menu to learn an alias).
+- Darkspear Islands map ID and flag announcement wording.
+- `.toc` says `## Author: Stian`. The other addons use **Skeide** (the brand note does too). Ask before changing.
+- No CHANGELOG.md, LICENSE or `.pkgmeta` yet. Not on GitHub or CurseForge yet. `CURSEFORGE.md` and `branding/curseforge-summary.txt` are ready for the page.
+- No tests yet. Other addons test plain logic with a fake WoW under lupa (see the skill's patterns.md).
+
+## Files
+
+Util, Config (defaults), MapData, MapConfig, Maps\ (one config per battleground), MapFrame, Units (teammates), Objectives (bases, towers, timers, rings), Flags, BGChat (announcements), BaseDetector, Callouts (secure buttons), Carriers (flag carrier row), MapClicks, Diagnostics, Score (estimate), QueuePop, Options, Core (events, slash). `branding/` holds the logo, banner, icons, SVG sources and the generator (`branding/src`, `node render.js`, needs Playwright).
