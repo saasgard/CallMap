@@ -110,7 +110,7 @@ Status: **tested** = Stian confirmed in game; otherwise from code, Capping or Ba
 - Darkspear Islands map ID and flag announcement wording.
 - `.toc` says `## Author: Stian`. The other addons use **Skeide** (the brand note does too). Ask before changing.
 - Licence: MIT, "Copyright (c) 2026 Skeide", same file as Postmann and FlashCD (2026-12-04).
-- No CHANGELOG.md or `.pkgmeta` yet. Not on GitHub or CurseForge yet. `CURSEFORGE.md` and `branding/curseforge-summary.txt` are ready for the page.
+- No CHANGELOG.md or `.pkgmeta` yet. CurseForge project id 1850433 (`## X-Curse-Project-ID` in the .toc), nothing uploaded yet. Not on GitHub yet. `CURSEFORGE.md` and `branding/curseforge-summary.txt` are ready for the page.
 - No tests yet. Other addons test plain logic with a fake WoW under lupa (see the skill's patterns.md).
 
 ## Files
