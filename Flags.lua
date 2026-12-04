@@ -201,8 +201,33 @@ function Flags:Update()
 	local list = show and self:ReadPositions() or {}
 	self.positions = list
 	if show then self:LearnTextures() end
+	self:FillFromTokens()
 	self:Reposition()
 	self:UpdateStrip()
+end
+
+-- Darkspear: the carrier holds an arena token (arena1/arena2), which the
+-- carrier row already reads. When chat and the flag marks have said nothing,
+-- the flag line takes the carrier from there. The token going away says the
+-- flag left him, not whether it was dropped or scored, so the line just ends.
+function Flags:FillFromTokens()
+	if not (self.active and self.neutralMode and ns.Carriers and ns.Core and ns.Core.inBG) then return end
+	local s = self.neutral
+	if s.status == "carried" and not s.fromToken then return end -- chat or a mark knows better
+	local enemyUnit, friendUnit = ns.Carriers:ArenaUnits()
+	local unit = enemyUnit or friendUnit
+	if not unit then
+		if s.fromToken then self.neutral = { status = "unknown" } end
+		return
+	end
+	local mine = MapData.PlayerFaction()
+	if not mine then return end
+	local okN, name = pcall(UnitName, unit)
+	name = okN and Util.Plain(name)
+	if type(name) ~= "string" or name == "" or name == UNKNOWNOBJECT then return end
+	if s.fromToken and s.carrier == name then return end
+	local team = enemyUnit and (mine == "Alliance" and "Horde" or "Alliance") or mine
+	self.neutral = { status = "carried", carrier = name, team = team, since = GetTime(), fromToken = true }
 end
 
 function Flags:Reposition()

@@ -9,6 +9,7 @@
 - Each battleground remembers where you put the window, like it already did for size and zoom.
 - The window no longer jumps when you start dragging it.
 - The flag line at the top of the map stays on one line: EFC on the left, FC on the right, a long name is cut short so the timers always show.
+- Darkspear Islands: the flag line shows who carries the flag even before CallMap knows the game's flag messages.
 
 # CallMap 0.8.2
 
