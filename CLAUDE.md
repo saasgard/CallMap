@@ -7,7 +7,7 @@ Also read the global skill `wow-forever-addons` (`C:\Users\stian\.claude\skills\
 
 ## Workflow
 
-- **This folder is the source of truth**: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\CallMap`, local git, branch `main`, no remote yet. Don't push or add a remote unless Stian asks.
+- **This folder is the source of truth**: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\CallMap`, git, branch `main`, GitHub https://github.com/saasgard/CallMap (public). Push `main` when Stian asks. Releases: push a tag `vX.Y.Z` only when Stian says so; `.github/workflows/release.yml` runs BigWigsMods/packager with the `CF_API_KEY` secret (Stian sets it, never Claude) and uploads to CurseForge 1850433 and GitHub releases. `.pkgmeta` lists what the zip leaves out; `CHANGELOG.md` is the release notes.
 - The game loads `_forever_\Interface\AddOns\CallMap`. Never edit there. It is only a deployed copy.
 - Cycle: edit here, commit, deploy, Stian runs `/reload` in game and reports back (Claude can't test in game).
   ```powershell
@@ -110,7 +110,7 @@ Status: **tested** = Stian confirmed in game; otherwise from code, Capping or Ba
 - Darkspear Islands map ID and flag announcement wording.
 - `.toc` says `## Author: Stian`. The other addons use **Skeide** (the brand note does too). Ask before changing.
 - Licence: MIT, "Copyright (c) 2026 Skeide", same file as Postmann and FlashCD (2026-12-04).
-- No CHANGELOG.md or `.pkgmeta` yet. CurseForge project id 1850433 (`## X-Curse-Project-ID` in the .toc), nothing uploaded yet. Not on GitHub yet. `CURSEFORGE.md` and `branding/curseforge-summary.txt` are ready for the page.
+- CurseForge project id 1850433 (`## X-Curse-Project-ID` in the .toc), nothing uploaded yet. `CURSEFORGE.md` and `branding/curseforge-summary.txt` are ready for the page.
 - No tests yet. Other addons test plain logic with a fake WoW under lupa (see the skill's patterns.md).
 
 ## Files

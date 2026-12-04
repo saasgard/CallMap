@@ -1,0 +1,35 @@
+# CallMap 0.8.2
+
+- The key bindings are under Keybindings > CallMap.
+- The flag carrier row, the match clock and the res timer were rewritten from scratch.
+
+# CallMap 0.8.1
+
+- CallMap has its own icon in the addon list.
+
+# CallMap 0.8.0
+
+- BG QuickCall is now called CallMap. Your settings and key bindings carry over, and `/bgqc` still works next to the new `/callmap`.
+
+# BG QuickCall 0.7.3
+
+- The buttons under the map work when no base is detected. The call names the game's own area name for where you stand.
+- Combat starting right after a call no longer leaves the buttons stuck on "wait (anti-spam)" until the fight ends.
+
+# BG QuickCall 0.7.2
+
+- Capture timers no longer print on top of each other or on other bases.
+- Alterac Valley: teammate dots are 70 % of their normal size.
+- The TIMER button in the base menu has its own row and shows the time it will post.
+
+# BG QuickCall 0.7.1
+
+- Timers survive a /reload again.
+- The rows in the base menu fill its width.
+
+# BG QuickCall 0.7.0
+
+- Click a base on the map to open its menu, also in combat. In Warsong Gulch, click where the enemy flag carrier is to post it.
+- A flag carrier row with health for Warsong Gulch and Darkspear Islands. Click the enemy carrier to target him, right-click to ping.
+- Alterac Valley shows who is attacking a tower or graveyard from its icon.
+- "Res in 0:17" while you are dead, and the expected final score in the estimate.
