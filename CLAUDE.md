@@ -13,7 +13,7 @@ Also read the global skill `wow-forever-addons` (`C:\Users\stian\.claude\skills\
   ```powershell
   powershell -ExecutionPolicy Bypass -File "C:\Program Files (x86)\World of Warcraft\_forever_\Interface\CallMap\tools\deploy.ps1"
   ```
-  `deploy.ps1` mirrors (robocopy /MIR) runtime files to AddOns and skips `.git`, `tools`, `tests`, `dist`, `art`, `branding`, `CHANGELOG.md`, `CURSEFORGE.md`, `LICENSE` and dotfiles. Files deleted here are deleted in AddOns too.
+  `deploy.ps1` mirrors (robocopy /MIR) runtime files to AddOns and skips `.git`, `tools`, `tests`, `dist`, `art`, `branding`, `CHANGELOG.md`, `CURSEFORGE.md`, `CLAUDE.md` and dotfiles. `LICENSE` ships, like Postmann and FlashCD. Files deleted here are deleted in AddOns too.
 - Don't develop in the cloud. The old cloud copies (`/mnt/project-files/bg-quickcall`, `/mnt/project-files/callmap`) are history only and older than this folder.
 - New `.lua` files must be added to `CallMap.toc` in load order. `/reload` picks up new files on this client.
 - Bump `## Version` in the .toc and the README heading together.
@@ -109,7 +109,8 @@ Status: **tested** = Stian confirmed in game; otherwise from code, Capping or Ba
 - WSG subzone names (pick the area once from the title menu to learn an alias).
 - Darkspear Islands map ID and flag announcement wording.
 - `.toc` says `## Author: Stian`. The other addons use **Skeide** (the brand note does too). Ask before changing.
-- No CHANGELOG.md, LICENSE or `.pkgmeta` yet. Not on GitHub or CurseForge yet. `CURSEFORGE.md` and `branding/curseforge-summary.txt` are ready for the page.
+- Licence: MIT, "Copyright (c) 2026 Skeide", same file as Postmann and FlashCD (2026-12-04).
+- No CHANGELOG.md or `.pkgmeta` yet. Not on GitHub or CurseForge yet. `CURSEFORGE.md` and `branding/curseforge-summary.txt` are ready for the page.
 - No tests yet. Other addons test plain logic with a fake WoW under lupa (see the skill's patterns.md).
 
 ## Files

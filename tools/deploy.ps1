@@ -10,7 +10,7 @@ $dest = Join-Path (Split-Path -Parent $src) 'AddOns\CallMap'
 # Dev-only files and folders are excluded.
 robocopy $src $dest /MIR /NJH /NJS /NP `
     /XD .git .github .vscode .idea tools tests dist art branding `
-    /XF .gitignore .gitattributes .pkgmeta .luacheckrc CHANGELOG.md CURSEFORGE.md CLAUDE.md LICENSE *.swp Thumbs.db desktop.ini | Out-Host
+    /XF .gitignore .gitattributes .pkgmeta .luacheckrc CHANGELOG.md CURSEFORGE.md CLAUDE.md *.swp Thumbs.db desktop.ini | Out-Host
 
 # robocopy: exit codes below 8 mean success.
 if ($LASTEXITCODE -ge 8) { throw "robocopy failed with exit code $LASTEXITCODE" }
