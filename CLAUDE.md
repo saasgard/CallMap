@@ -106,7 +106,7 @@ Status: **tested** = Skeide confirmed in game; otherwise from code, Capping or B
 
 ## Open or untested
 
-- Tested in a DI match (0.8.3, 2026-12-04): DI first row 1 2 3 4 5+ HELP, timers drawn above teammates, EFC row with the attack ping, FC assist ping. In DI our carrier holds a friendly arena token (`[@arena1,help]`), so FC target and ping use it first. FC row shows our carrier with name (tested). Still to check: FC left-click targeting, FC row in WSG, pings in combat, map clicks in combat, AV icon table, DI flag timer, the score estimate.
+- Tested in a DI match (0.8.3, 2026-12-04): DI first row 1 2 3 4 5+ HELP, timers drawn above teammates, EFC row with the attack ping, FC assist ping. In DI our carrier holds a friendly arena token (`[@arena1,help]`), so FC target and ping use it first. FC row shows our carrier with name, FC left-click targets them, EFC and FC pings work in combat (all tested). The WSG carrier row worked before 0.8.3; the FC ping/target change there is not retested (WSG arena tokens are enemies only, so it falls through to the raid unit). Still to check: map clicks in combat, AV icon table, DI flag timer, the score estimate.
 - AB icon order inside each POIIcons block. Which side of the score display is Alliance (`Score.lua`).
 - WSG subzone names (pick the area once from the title menu to learn an alias).
 - Darkspear Islands map ID and flag announcement wording.
