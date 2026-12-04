@@ -5,6 +5,7 @@
 - Right-click our flag carrier in the carrier row to ping him for the team (assist). There is a key binding for it too.
 - Left-clicking our flag carrier targets him in Darkspear Islands even when his name is not known yet.
 - Names in Cyrillic, Korean and Chinese show as letters instead of boxes.
+- The window is easier to move: drag anywhere on the title bar, the window edge or the status line, or hold Alt and drag the map. Dragging a locked window tells you how to unlock it.
 
 # CallMap 0.8.2
 

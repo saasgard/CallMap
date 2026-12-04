@@ -49,6 +49,36 @@ local function TextButton(parent, label, tooltip, onClick)
 	return b
 end
 
+-- Moving the window -------------------------------------------------------------
+-- The title bar, the base text on it, the window's edges and Alt+drag on the
+-- map all move the window. A locked window says so instead of ignoring the drag.
+function MapFrame:StartMove()
+	local f = self.frame
+	if not f or self.moving then return end
+	if ns.db.window.locked then
+		if ns.Callouts and ns.Callouts.Flash then
+			ns.Callouts:Flash("Window is locked. Click L in the title bar to unlock it.", { 0.75, 0.75, 0.75 })
+		end
+		return
+	end
+	if Frozen() then return end
+	self.moving = true
+	f:StartMoving()
+end
+
+function MapFrame:StopMove()
+	if not self.moving then return end
+	self.moving = nil
+	self.frame:StopMovingOrSizing()
+	self:SavePosition()
+end
+
+function MapFrame:DragHandle(region)
+	region:RegisterForDrag("LeftButton")
+	region:SetScript("OnDragStart", function() MapFrame:StartMove() end)
+	region:SetScript("OnDragStop", function() MapFrame:StopMove() end)
+end
+
 function MapFrame:Create()
 	if self.frame then return self.frame end
 	local db = ns.db.window
@@ -89,14 +119,10 @@ function MapFrame:Create()
 	title:SetHeight(TITLE_H)
 	SolidTexture(title, "ARTWORK", 0.10, 0.12, 0.16, 1):SetAllPoints()
 	title:EnableMouse(true)
-	title:RegisterForDrag("LeftButton")
-	title:SetScript("OnDragStart", function()
-		if not ns.db.window.locked and not Frozen() then f:StartMoving() end
-	end)
-	title:SetScript("OnDragStop", function()
-		f:StopMovingOrSizing()
-		MapFrame:SavePosition()
-	end)
+	MapFrame:DragHandle(title)
+	-- The window's own edges and the status line move it too.
+	f:EnableMouse(true)
+	MapFrame:DragHandle(f)
 	title:SetScript("OnEnter", function(t)
 		if not (ns.Score and ns.Score.cfg) then return end
 		GameTooltip:SetOwner(t, "ANCHOR_TOP")
@@ -139,6 +165,7 @@ function MapFrame:Create()
 	local baseButton = CreateFrame("Button", nil, title)
 	baseButton:SetAllPoints(baseText)
 	baseButton:RegisterForClicks("LeftButtonUp")
+	MapFrame:DragHandle(baseButton) -- it covers most of the title bar; a click still opens the list
 	baseButton:SetScript("OnClick", function(btn) if ns.BaseDetector then ns.BaseDetector:OpenMenu(btn) end end)
 	baseButton:SetScript("OnEnter", function(btn)
 		GameTooltip:SetOwner(btn, "ANCHOR_BOTTOM")
@@ -208,13 +235,19 @@ function MapFrame:Create()
 	-- Zoom with the mouse wheel, centred on the cursor.
 	vp:SetScript("OnMouseWheel", function(_, delta) MapFrame:ZoomBy(delta * ZOOM_STEP, true) end)
 	-- Drag to pan when zoomed in.
+	-- Alt + drag moves the window instead.
 	vp:SetScript("OnMouseDown", function(_, button)
-		if button == "LeftButton" and MapFrame.zoom > MIN_ZOOM and not (ns.MapClicks and ns.MapClicks:Frozen()) then
+		if button == "LeftButton" and IsAltKeyDown() then
+			MapFrame:StartMove()
+		elseif button == "LeftButton" and MapFrame.zoom > MIN_ZOOM and not (ns.MapClicks and ns.MapClicks:Frozen()) then
 			MapFrame.dragging = { MapFrame:CursorInViewport() }
 			MapFrame.dragging[3], MapFrame.dragging[4] = MapFrame.panX, MapFrame.panY
 		end
 	end)
-	vp:SetScript("OnMouseUp", function() MapFrame.dragging = nil end)
+	vp:SetScript("OnMouseUp", function()
+		MapFrame.dragging = nil
+		MapFrame:StopMove()
+	end)
 	vp:SetScript("OnUpdate", function()
 		local d = MapFrame.dragging
 		if d then
