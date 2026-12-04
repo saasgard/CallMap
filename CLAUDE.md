@@ -1,6 +1,6 @@
 # CallMap (formerly BG QuickCall)
 
-Battleground map and one-click callouts for WoW Forever 1.60.1 (Interface 16001). Version 0.8.3.
+Battleground map and one-click callouts for WoW Forever 1.60.1 (Interface 16001). Version 0.8.4.
 Arathi Basin, Warsong Gulch, Alterac Valley and Battle for the Darkspear Islands.
 
 Also read the global skill `wow-forever-addons` (`~\.claude\skills\wow-forever-addons`) before changing code. It holds the client facts shared by all of Skeide's addons. This file holds what is specific to CallMap.
@@ -96,7 +96,7 @@ Status: **tested** = Skeide confirmed in game; otherwise from code, Capping or B
 - 0.8.0: renamed to "CallMap - Battleground Map and Quick Calls".
 - 0.8.1: `CallMap.tga` icon in `## IconTexture`; migration copy only.
 - 0.8.2: keybinding help says Keybindings > CallMap. Rewrote the parts that were near-verbatim from BattlegroundMapForever (carrier health, arena units, macros, MatchSeconds, ResText).
-- 0.8.3: window spot per battleground in `db.window.positions[viewKey]` (`w.point` = last dragged, fallback for a BG with none; `MapFrame.sessionPoints` when "Remember window position" is off). `UseView` calls `RestorePosition` on a BG switch. The window is moved by `MapFrame:StartMove/FollowCursor/StopMove` (cursor delta, own clamp), not `StartMoving`: the client re-anchored it at drag start and it jumped. DI first row matches AB (adds 4). Capture timers on their own child frame (overlay + 16) so teammate dots and names never cover them. FC right-click pings assist (`/ping ... 4`; ping ids 1 attack, 2 warning, 3 on my way, 4 assist, from OPie ActionBook), key `CLICK CallMapPingFC`.
+- 0.8.4 (window spot, drag, flag line; 0.8.3 is everything before): window spot per battleground in `db.window.positions[viewKey]` (`w.point` = last dragged, fallback for a BG with none; `MapFrame.sessionPoints` when "Remember window position" is off). `UseView` calls `RestorePosition` on a BG switch. The window is moved by `MapFrame:StartMove/FollowCursor/StopMove` (cursor delta, own clamp), not `StartMoving`: the client re-anchored it at drag start and it jumped. DI first row matches AB (adds 4). Capture timers on their own child frame (overlay + 16) so teammate dots and names never cover them. FC right-click pings assist (`/ping ... 4`; ping ids 1 attack, 2 warning, 3 on my way, 4 assist, from OPie ActionBook), key `CLICK CallMapPingFC`.
 
 ## Reference addons (facts and ideas only)
 
