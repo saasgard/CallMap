@@ -1,6 +1,6 @@
 # CallMap (formerly BG QuickCall)
 
-Battleground map and one-click callouts for WoW Forever 1.60.1 (Interface 16001). Version 0.8.5.
+Battleground map and one-click callouts for WoW Forever 1.60.1 (Interface 16001). Version 1.0.0.
 Arathi Basin, Warsong Gulch, Alterac Valley and Battle for the Darkspear Islands.
 
 Also read the global skill `wow-forever-addons` (`~\.claude\skills\wow-forever-addons`) before changing code. It holds the client facts shared by all of Skeide's addons. This file holds what is specific to CallMap.
@@ -96,7 +96,7 @@ Status: **tested** = Skeide confirmed in game; otherwise from code, Capping or B
 - 0.8.0: renamed to "CallMap - Battleground Map and Quick Calls".
 - 0.8.1: `CallMap.tga` icon in `## IconTexture`; migration copy only.
 - 0.8.2: keybinding help says Keybindings > CallMap. Rewrote the parts that were near-verbatim from BattlegroundMapForever (carrier health, arena units, macros, MatchSeconds, ResText).
-- 0.8.5: `MapFrame:DrawExplored` draws `C_MapExplorationInfo.GetExploredMapTextures` overlays (256 px pieces, edge pieces in power-of-two files, hover-only skipped) over the base art; AV looked undiscovered without them. `/bgqc` prints the overlay count. Tested: AV shows its full map on Forever. Saved points carry the width as `[5]`; `RestorePosition` keeps the right edge when the spot was nearer the right side and the width differs (AB opened against the screen edge from AV's narrower spot). BaseDetector: a blank subzone without an `empty` area is "not at a base" (was "no data", which kept the last base); a manual pick clears when `current` changes from what it was at pick time (`manualFrom`). Skeide saw the old base stick while running between AB bases out of combat.
+- 1.0.0 (first full release, 2026-12-04; was 0.8.5 in development): `MapFrame:DrawExplored` draws `C_MapExplorationInfo.GetExploredMapTextures` overlays (256 px pieces, edge pieces in power-of-two files, hover-only skipped) over the base art; AV looked undiscovered without them. `/bgqc` prints the overlay count. Tested: AV shows its full map on Forever. Saved points carry the width as `[5]`; `RestorePosition` keeps the right edge when the spot was nearer the right side and the width differs (AB opened against the screen edge from AV's narrower spot). BaseDetector: a blank subzone without an `empty` area is "not at a base" (was "no data", which kept the last base); a manual pick clears when `current` changes from what it was at pick time (`manualFrom`). Skeide saw the old base stick while running between AB bases out of combat; fixed and tested.
 - 0.8.4 (window spot, drag, flag line; 0.8.3 is everything before): window spot per battleground in `db.window.positions[viewKey]` (`w.point` = last dragged, fallback for a BG with none; `MapFrame.sessionPoints` when "Remember window position" is off). `UseView` calls `RestorePosition` on a BG switch. The window is moved by `MapFrame:StartMove/FollowCursor/StopMove` (cursor delta, own clamp), not `StartMoving`: the client re-anchored it at drag start and it jumped. DI first row matches AB (adds 4). Capture timers on their own child frame (overlay + 16) so teammate dots and names never cover them. FC right-click pings assist (`/ping ... 4`; ping ids 1 attack, 2 warning, 3 on my way, 4 assist, from OPie ActionBook), key `CLICK CallMapPingFC`.
 
 ## Reference addons (facts and ideas only)
@@ -115,7 +115,7 @@ Where they are: `BattlegroundMapForever_6.1.8.zip` and `REPorter-v3.1.1.zip` in 
 - Darkspear Islands map ID and flag announcement wording.
 - Author name is **Skeide** (.toc, LICENSE, code comments). 
 - Licence: MIT, "Copyright (c) 2026 Skeide", same file as Postmann and FlashCD (2026-12-04).
-- CurseForge project id 1850433 (`## X-Curse-Project-ID` in the .toc). First upload: `v0.8.2-beta` on 2026-12-04 (a tag with `-beta` makes a CurseForge beta, `-alpha` an alpha, plain `vX.Y.Z` a release). `CURSEFORGE.md` and `branding/curseforge-summary.txt` are ready for the page.
+- CurseForge project id 1850433 (`## X-Curse-Project-ID` in the .toc). First upload: `v0.8.2-beta` on 2026-12-04; first full release `v1.0.0` the same day (a tag with `-beta` makes a CurseForge beta, `-alpha` an alpha, plain `vX.Y.Z` a release). `CURSEFORGE.md` and `branding/curseforge-summary.txt` are ready for the page.
 - No tests yet. Other addons test plain logic with a fake WoW under lupa (see the skill's patterns.md).
 
 ## Files

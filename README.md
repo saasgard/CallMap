@@ -1,4 +1,4 @@
-# CallMap 0.8.5
+# CallMap 1.0.0
 **Battleground Map and Quick Calls** (formerly BG QuickCall)
 
 ## Upgrading from BG QuickCall
