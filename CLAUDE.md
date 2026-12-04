@@ -110,7 +110,7 @@ Status: **tested** = Skeide confirmed in game; otherwise from code, Capping or B
 - Darkspear Islands map ID and flag announcement wording.
 - Author name is **Skeide** (.toc, LICENSE, code comments). 
 - Licence: MIT, "Copyright (c) 2026 Skeide", same file as Postmann and FlashCD (2026-12-04).
-- CurseForge project id 1850433 (`## X-Curse-Project-ID` in the .toc), nothing uploaded yet. `CURSEFORGE.md` and `branding/curseforge-summary.txt` are ready for the page.
+- CurseForge project id 1850433 (`## X-Curse-Project-ID` in the .toc). First upload: `v0.8.2-beta` on 2026-12-04 (a tag with `-beta` makes a CurseForge beta, `-alpha` an alpha, plain `vX.Y.Z` a release). `CURSEFORGE.md` and `branding/curseforge-summary.txt` are ready for the page.
 - No tests yet. Other addons test plain logic with a fake WoW under lupa (see the skill's patterns.md).
 
 ## Files
