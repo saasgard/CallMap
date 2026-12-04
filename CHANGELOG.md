@@ -1,3 +1,7 @@
+# CallMap 0.8.5
+
+- Alterac Valley shows its full map instead of the bare, undiscovered-looking base picture.
+
 # CallMap 0.8.4
 
 - Each battleground remembers where you put the window, like it already did for size and zoom.

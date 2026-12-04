@@ -36,6 +36,13 @@ function Diagnostics.Status()
 		P(string.format("map in use: %d (%s) via %s, art %sx%s",
 			mapID, info and Describe(info.name) or "?", tostring(ns.Core.mapSource),
 			tostring(ns.MapFrame.mapW), tostring(ns.MapFrame.mapH)))
+		local api = C_MapExplorationInfo and C_MapExplorationInfo.GetExploredMapTextures
+		local okE, explored = false, nil
+		if api then okE, explored = pcall(api, mapID) end
+		local shown = 0
+		for _, t in ipairs(ns.MapFrame.explored or {}) do if t:IsShown() then shown = shown + 1 end end
+		P(string.format("explored overlays: %s from the client, %d pieces drawn",
+			not api and "no API" or (okE and type(explored) == "table" and tostring(#explored) or "error"), shown))
 		local ok, pos = pcall(C_Map.GetPlayerMapPosition, mapID, "player")
 		local x, y
 		if ok and pos then x, y = pos:GetXY() end

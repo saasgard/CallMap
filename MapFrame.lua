@@ -392,6 +392,7 @@ function MapFrame:ApplySettings()
 	f:SetAlpha(Util.Clamp(w.alpha or 1, 0.2, 1))
 	local art = Util.Clamp(ns.db.map.artAlpha or 1, 0.1, 1)
 	for _, t in ipairs(self.tiles or {}) do t:SetAlpha(art) end
+	for _, t in ipairs(self.explored or {}) do t:SetAlpha(art) end
 	local z = Util.Clamp(w.zoom or 1, MIN_ZOOM, MAX_ZOOM)
 	if self.mapW and z ~= self.zoom then
 		self:ZoomBy(z - self.zoom)
@@ -484,6 +485,7 @@ function MapFrame:SetMap(mapID)
 	self:Create()
 	if self.mapID == mapID and self.mapW then return true end
 	for _, t in ipairs(self.tiles) do t:Hide() end
+	for _, t in ipairs(self.explored or {}) do t:Hide() end
 	self.mapID, self.mapW, self.mapH = mapID, nil, nil
 	self.zoom = Util.Clamp(ns.db.window.zoom or 1, MIN_ZOOM, MAX_ZOOM)
 	self.panX, self.panY = 0, 0
@@ -527,8 +529,64 @@ function MapFrame:SetMap(mapID)
 			tile:Show()
 		end
 	end
+	self:DrawExplored(mapID)
 	self:Layout()
 	return true
+end
+
+-- Some maps (Alterac Valley) are a bare base picture with the detail painted on
+-- as "explored area" overlays, like the zone maps. Without them the map looks
+-- undiscovered. Each overlay comes in 256 px pieces placed from its offset; a
+-- piece at the right or bottom edge is narrower, and its file is the next power
+-- of two wide, so only part of that file is shown.
+-- (Facts from the client's C_MapExplorationInfo data; drawn our own way.)
+local PIECE = 256
+local function FileSize(px)
+	local size = 16
+	while size < px and size < PIECE do size = size * 2 end
+	return size
+end
+
+function MapFrame:DrawExplored(mapID)
+	self.explored = self.explored or {}
+	for _, t in ipairs(self.explored) do t:Hide() end
+	local api = C_MapExplorationInfo and C_MapExplorationInfo.GetExploredMapTextures
+	if not (api and mapID) then return end
+	local ok, list = pcall(api, mapID)
+	if not (ok and type(list) == "table") then return end
+	local alpha = Util.Clamp(ns.db.map.artAlpha or 1, 0.1, 1)
+	local n = 0
+	for _, info in ipairs(list) do
+		local files = info.fileDataIDs
+		-- Hover-only overlays are highlights, not map detail.
+		if files and not info.isShownByMouseOver and info.textureWidth and info.textureHeight then
+			local wide = math.ceil(info.textureWidth / PIECE)
+			local tall = math.ceil(info.textureHeight / PIECE)
+			for row = 1, tall do
+				local h = math.min(PIECE, info.textureHeight - (row - 1) * PIECE)
+				for col = 1, wide do
+					local w = math.min(PIECE, info.textureWidth - (col - 1) * PIECE)
+					local file = files[(row - 1) * wide + col]
+					if file and w > 0 and h > 0 then
+						n = n + 1
+						local t = self.explored[n]
+						if not t then
+							t = self.canvas:CreateTexture(nil, "BACKGROUND", nil, -6)
+							self.explored[n] = t
+						end
+						t:SetTexture(file, nil, nil, "TRILINEAR")
+						t:SetTexCoord(0, w / FileSize(w), 0, h / FileSize(h))
+						t:SetSize(w, h)
+						t:ClearAllPoints()
+						t:SetPoint("TOPLEFT", self.canvas, "TOPLEFT",
+							(info.offsetX or 0) + (col - 1) * PIECE, -((info.offsetY or 0) + (row - 1) * PIECE))
+						t:SetAlpha(alpha)
+						t:Show()
+					end
+				end
+			end
+		end
+	end
 end
 
 -- Zoom / pan / layout -----------------------------------------------------------
