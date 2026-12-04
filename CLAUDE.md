@@ -3,13 +3,13 @@
 Battleground map and one-click callouts for WoW Forever 1.60.1 (Interface 16001). Version 0.8.2.
 Arathi Basin, Warsong Gulch, Alterac Valley and Battle for the Darkspear Islands.
 
-Also read the global skill `wow-forever-addons` (`C:\Users\stian\.claude\skills\wow-forever-addons`) before changing code. It holds the client facts shared by all of Stian's addons. This file holds what is specific to CallMap.
+Also read the global skill `wow-forever-addons` (`~\.claude\skills\wow-forever-addons`) before changing code. It holds the client facts shared by all of Skeide's addons. This file holds what is specific to CallMap.
 
 ## Workflow
 
-- **This folder is the source of truth**: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\CallMap`, git, branch `main`, GitHub https://github.com/saasgard/CallMap (public). Push `main` when Stian asks. Releases: push a tag `vX.Y.Z` only when Stian says so; `.github/workflows/release.yml` runs BigWigsMods/packager with the `CF_API_KEY` secret (Stian sets it, never Claude) and uploads to CurseForge 1850433 and GitHub releases. `.pkgmeta` lists what the zip leaves out; `CHANGELOG.md` is the release notes.
+- **This folder is the source of truth**: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\CallMap`, git, branch `main`, GitHub https://github.com/saasgard/CallMap (public). Push `main` when Skeide asks. Releases: push a tag `vX.Y.Z` only when Skeide says so; `.github/workflows/release.yml` runs BigWigsMods/packager with the `CF_API_KEY` secret (Skeide sets it, never Claude) and uploads to CurseForge 1850433 and GitHub releases. `.pkgmeta` lists what the zip leaves out; `CHANGELOG.md` is the release notes.
 - The game loads `_forever_\Interface\AddOns\CallMap`. Never edit there. It is only a deployed copy.
-- Cycle: edit here, commit, deploy, Stian runs `/reload` in game and reports back (Claude can't test in game).
+- Cycle: edit here, commit, deploy, Skeide runs `/reload` in game and reports back (Claude can't test in game).
   ```powershell
   powershell -ExecutionPolicy Bypass -File "C:\Program Files (x86)\World of Warcraft\_forever_\Interface\CallMap\tools\deploy.ps1"
   ```
@@ -19,7 +19,7 @@ Also read the global skill `wow-forever-addons` (`C:\Users\stian\.claude\skills\
 - Bump `## Version` in the .toc and the README heading together.
 - Saved variables and old names: see "Rename compatibility" below.
 
-## Stian's decisions (don't undo without asking)
+## Skeide's decisions (don't undo without asking)
 
 - **No copied code from other addons, ever** (2026-12-04). Facts and ideas only, written our own way, with the source credited in a comment. Before shipping, check new work against the reference addons with a normalized line diff.
 - **Own branding.** Art is original (see `branding/BRAND.md`), mint `|cff3ddcc4` and amber `|cffffb627`. No Blizzard art or logos.
@@ -40,7 +40,7 @@ Also read the global skill `wow-forever-addons` (`C:\Users\stian\.claude\skills\
 
 ## Forever client facts CallMap relies on
 
-Status: **tested** = Stian confirmed in game; otherwise from code, Capping or BattlegroundMapForever and not yet seen by us.
+Status: **tested** = Skeide confirmed in game; otherwise from code, Capping or BattlegroundMapForever and not yet seen by us.
 
 - Interface 16001. Check every API exists (`C_X and C_X.Y`); wrap risky calls in `pcall`.
 - Secret values: names, chat text, class and more can be secret. `Util` wraps `issecretvalue`; treat secret as unknown. Never compare or index a secret.
@@ -85,7 +85,7 @@ Status: **tested** = Stian confirmed in game; otherwise from code, Capping or Ba
 - 0.6.28: DI buttons 1 2 3 5+ HELP / SAFE LOST, EFC and HELP FC dropped (2026-12-01).
 - 0.6.29: AV short labels, markerScale 0.65, overlapping labels hidden, status "N unknown".
 - 0.6.30: base names on all maps only on mouseover, hovered marker raised.
-- 0.6.31: TIMER in the base click menu (Stian chose per base over a bar button), only for contested bases with a known timer; macro refreshed every 0.25 s.
+- 0.6.31: TIMER in the base click menu (Skeide chose per base over a bar button), only for contested bases with a known timer; macro refreshed every 0.25 s.
 - 0.6.32: attacker from `rec.faction`, else opposite of previous owner, else "[X] capped in m:ss".
 - 0.6.33: AV TIMER posts "[X] in m:ss" (`cfg.shortTimer`).
 - 0.7.0 (untested in game): `MapClicks.lua` secure hit buttons on base markers plus `SecureHandlerWrapScript` open the base menu in combat; WSG secure layer posts "[Enemy base] EFC" by clicked third (`cfg.efcClicks`); map frozen in combat; option `callouts.mapClicks`. `Carriers.lua` EFC/FC row (option `callouts.carriers`). `Flags:ScanCarrierMarks` via `UnitPvpClassification`. AV `textureStates`, destroyed keeps the attacker. "Res in". Expected final score. DI flag 20 + 5 s.
@@ -104,11 +104,11 @@ Status: **tested** = Stian confirmed in game; otherwise from code, Capping or Ba
 
 ## Open or untested
 
-- Nothing since 0.7.0 has been confirmed in a match. Stian still has to check: map clicks in combat, EFC row, AV icon table, DI flag timer, the score estimate.
+- Nothing since 0.7.0 has been confirmed in a match. Skeide still has to check: map clicks in combat, EFC row, AV icon table, DI flag timer, the score estimate.
 - AB icon order inside each POIIcons block. Which side of the score display is Alliance (`Score.lua`).
 - WSG subzone names (pick the area once from the title menu to learn an alias).
 - Darkspear Islands map ID and flag announcement wording.
-- Author name is **Skeide** (.toc, LICENSE, code comments). Stian is the person, Skeide the public name.
+- Author name is **Skeide** (.toc, LICENSE, code comments). 
 - Licence: MIT, "Copyright (c) 2026 Skeide", same file as Postmann and FlashCD (2026-12-04).
 - CurseForge project id 1850433 (`## X-Curse-Project-ID` in the .toc), nothing uploaded yet. `CURSEFORGE.md` and `branding/curseforge-summary.txt` are ready for the page.
 - No tests yet. Other addons test plain logic with a fake WoW under lupa (see the skill's patterns.md).
