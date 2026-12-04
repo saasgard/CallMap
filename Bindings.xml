@@ -1,0 +1,17 @@
+<Bindings>
+	<!-- CallMap: one key per callout. Each runs only when you press the key. -->
+	<Binding name="BGQUICKCALL_EFC" category="BINDING_HEADER_BGQUICKCALL">CallMap_Callout("efc")</Binding>
+	<Binding name="BGQUICKCALL_FC" category="BINDING_HEADER_BGQUICKCALL">CallMap_Callout("fc")</Binding>
+	<Binding name="BGQUICKCALL_INC1" category="BINDING_HEADER_BGQUICKCALL">CallMap_Callout("inc1")</Binding>
+	<Binding name="BGQUICKCALL_INC2" category="BINDING_HEADER_BGQUICKCALL">CallMap_Callout("inc2")</Binding>
+	<Binding name="BGQUICKCALL_INC3" category="BINDING_HEADER_BGQUICKCALL">CallMap_Callout("inc3")</Binding>
+	<Binding name="BGQUICKCALL_INC4" category="BINDING_HEADER_BGQUICKCALL">CallMap_Callout("inc4")</Binding>
+	<Binding name="BGQUICKCALL_INC5" category="BINDING_HEADER_BGQUICKCALL">CallMap_Callout("inc5")</Binding>
+	<Binding name="BGQUICKCALL_INC10" category="BINDING_HEADER_BGQUICKCALL">CallMap_Callout("inc10")</Binding>
+	<Binding name="BGQUICKCALL_SAFE" category="BINDING_HEADER_BGQUICKCALL">CallMap_Callout("safe")</Binding>
+	<Binding name="BGQUICKCALL_HELP" category="BINDING_HEADER_BGQUICKCALL">CallMap_Callout("help")</Binding>
+	<Binding name="BGQUICKCALL_LOST" category="BINDING_HEADER_BGQUICKCALL">CallMap_Callout("lost")</Binding>
+	<!-- Flag carriers (Carriers.lua): fixed macros on hidden secure buttons, work in combat. -->
+	<Binding name="CLICK CallMapTargetEFC:LeftButton" category="BINDING_HEADER_BGQUICKCALL"/>
+	<Binding name="CLICK CallMapPingEFC:LeftButton" category="BINDING_HEADER_BGQUICKCALL"/>
+</Bindings>

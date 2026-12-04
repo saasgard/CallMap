@@ -1,0 +1,56 @@
+-- CallMap config: Alterac Valley (towers, bunkers, graveyards, mines).
+--
+-- Every objective the client reports on the AV map (C_AreaPoiInfo) is used, keyed
+-- by the client's own name, so nothing is hard-coded about how many towers or
+-- graveyards this server's version has. Ownership is read from the POI's atlas or
+-- description when present, otherwise from what battleground chat announces
+-- ("... is under attack", "The Horde has taken ...", "... was destroyed")
+-- matched to the objective's icon (MapData.Learn). Until a state has been seen
+-- once, the marker shows Blizzard's own icon on a plain disc.
+-- radius: starting value in yards, not a measured capture area.
+local _, ns = ...
+
+-- The game's icon numbers for AV objectives on Forever, as BattlegroundMapForever
+-- 6.1.8 (MIT, me0wg4ming) reports seeing them in matches. Not yet seen by us.
+-- The point: "In Conflict" doesn't say WHO attacks, the icon number does.
+-- Chat-learned states (MapData.Learn) still correct this table if it is wrong.
+local A, H = "Alliance", "Horde"
+local textureStates = {
+	-- graveyards
+	[15] = { state = "owned", faction = A }, [13] = { state = "owned", faction = H },
+	[8]  = { state = "neutral" },
+	[4]  = { state = "contested", faction = A }, [14] = { state = "contested", faction = H },
+	-- towers and bunkers (55: burnt down; who burnt it comes from the assault before)
+	[11] = { state = "owned", faction = A }, [10] = { state = "owned", faction = H },
+	[9]  = { state = "contested", faction = A }, [12] = { state = "contested", faction = H },
+	[55] = { state = "destroyed" },
+	-- mines
+	[3]  = { state = "owned", faction = A }, [2] = { state = "owned", faction = H },
+	[1]  = { state = "neutral" },
+}
+
+ns.MapConfig.Register({
+	id = "AlteracValley",
+	short = "av",
+	title = "Alterac Valley",
+	kind = "objectives",
+	anyPOI = true,
+	-- 30 original, 2197 Korrak's Revenge
+	instanceIDs = { [30] = true, [2197] = true },
+	instanceNames = { "Alterac Valley" },
+	mapIDs = { 1459, 91, 1537 },
+	radius = 35,
+	textureStates = textureStates,
+	captureSeconds = 300, -- Forever: 5 minutes (Capping's Forever value; retail is 242)
+	window = { width = 250, height = 420, zoom = 2 }, -- the valley runs north-south
+	markerScale = 0.65,
+	-- 40 players: smaller teammate dots so towers and timers stay readable.
+	teammateScale = 0.7,
+	-- Crowded map: names (on hover) shortened ("S. Bunker", "Stonehearth GY").
+	shortLabels = true,
+	-- TIMER posts just "[Tower Point] in 0:33" (Stian: towers burn, no team or "caps").
+	shortTimer = true,
+	-- AV groups are large: top 2 5+ 10+ HELP, bottom SAFE LOST.
+	calls = { "inc2", "inc5", "inc10", "help", "safe", "lost" },
+	secondRow = { "safe", "lost" },
+})

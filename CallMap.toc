@@ -1,0 +1,31 @@
+## Interface: 16001
+## Title: CallMap
+## Notes: Battleground Map and Quick Calls. Map with teammates, objectives, timers and one-click callouts for Arathi Basin, Warsong Gulch, Alterac Valley and Darkspear Islands.
+## Author: Stian
+## Version: 0.8.2
+## SavedVariables: CallMapDB, BGQuickCallDB
+## X-Formerly: BG QuickCall
+## IconTexture: Interface\AddOns\CallMap\CallMap
+
+Util.lua
+Config.lua
+MapData.lua
+MapConfig.lua
+Maps\ArathiBasin.lua
+Maps\WarsongGulch.lua
+Maps\AlteracValley.lua
+Maps\DarkspearIslands.lua
+MapFrame.lua
+Units.lua
+Objectives.lua
+Flags.lua
+BGChat.lua
+BaseDetector.lua
+Callouts.lua
+Carriers.lua
+MapClicks.lua
+Diagnostics.lua
+Score.lua
+QueuePop.lua
+Options.lua
+Core.lua
