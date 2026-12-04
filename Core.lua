@@ -238,7 +238,7 @@ Core.ApplyAll = Refresh
 -- Settings > General > Reset: back to defaults, keeping what was learned in matches.
 function Core.ResetSettings()
 	Config.ResetAll()
-	MapFrame.sessionPoint = nil
+	MapFrame.sessionPoint, MapFrame.sessionPoints = nil, nil
 	MapFrame:RestorePosition()
 	MapFrame:SetLocked(ns.db.window.locked)
 	Refresh()
@@ -269,6 +269,7 @@ local function Slash(msg)
 		Util.Print("window", cmd == "lock" and "locked" or "unlocked")
 	elseif cmd == "reset" then
 		Config.ResetWindow()
+		MapFrame.sessionPoint, MapFrame.sessionPoints = nil, nil
 		MapFrame:RestorePosition()
 		MapFrame.zoom = 1
 		MapFrame:Layout()

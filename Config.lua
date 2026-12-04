@@ -283,5 +283,5 @@ end
 function Config.ResetWindow()
 	local w = ns.db.window
 	w.width, w.height = Config.DEFAULTS.window.width, Config.DEFAULTS.window.height
-	w.point, w.zoom, w.centers, w.views = nil, 1, nil, nil
+	w.point, w.zoom, w.centers, w.views, w.positions = nil, 1, nil, nil, nil
 end

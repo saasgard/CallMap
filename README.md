@@ -155,7 +155,8 @@ Key bindings: **Esc > Options > Keybindings > CallMap**
 ## Using it
 
 - Drag the title bar (or the window edge, or Alt + drag on the map) to move,
-  the corner grip to resize; `L` locks.
+  the corner grip to resize; `L` locks. Each battleground remembers its own
+  window spot and size.
 - Mouse wheel zooms; drag the map to pan when zoomed in.
 - Left-click a base: callout menu for that base. A base under attack also gets a
   TIMER button there that posts its countdown ("[Farm] Horde caps in 0:42", or "[Tower Point] capped in 0:33" when the attacking team is not known; in Alterac Valley just "[Tower Point] in 0:33"). Right-click: set it manually

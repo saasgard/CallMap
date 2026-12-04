@@ -69,6 +69,7 @@ end
 function MapFrame:StopMove()
 	if not self.moving then return end
 	self.moving = nil
+	self.movedAt = GetTime()
 	self.frame:StopMovingOrSizing()
 	self:SavePosition()
 end
@@ -166,7 +167,10 @@ function MapFrame:Create()
 	baseButton:SetAllPoints(baseText)
 	baseButton:RegisterForClicks("LeftButtonUp")
 	MapFrame:DragHandle(baseButton) -- it covers most of the title bar; a click still opens the list
-	baseButton:SetScript("OnClick", function(btn) if ns.BaseDetector then ns.BaseDetector:OpenMenu(btn) end end)
+	baseButton:SetScript("OnClick", function(btn)
+		if MapFrame.movedAt and GetTime() - MapFrame.movedAt < 0.3 then return end -- end of a drag, not a click
+		if ns.BaseDetector then ns.BaseDetector:OpenMenu(btn) end
+	end)
 	baseButton:SetScript("OnEnter", function(btn)
 		GameTooltip:SetOwner(btn, "ANCHOR_BOTTOM")
 		GameTooltip:SetText("Where you are")
@@ -305,7 +309,8 @@ function MapFrame:UseView(cfg)
 	w.width, w.height, w.zoom = v.width or d.width, v.height or d.height, v.zoom or 1
 	w.viewKey = key
 	if self.frame then
-		self.frame:SetSize(w.width, w.height)
+		self:StopMove()
+		self:RestorePosition() -- this battleground's spot and size
 		self.mapW = nil -- re-lay out the map at the new size and zoom
 	end
 end
@@ -321,8 +326,29 @@ function MapFrame:SavePosition()
 	local left, top = f:GetLeft(), f:GetTop()
 	if not (left and top) then return end
 	local p = { "TOPLEFT", "BOTTOMLEFT", math.floor(left + 0.5), math.floor(top + 0.5) }
+	local w = ns.db.window
+	local key = w.viewKey or "default"
+	-- Each battleground keeps its own spot (w.positions); w.point is the last
+	-- one dragged, used for a battleground that has none yet.
 	self.sessionPoint = p
-	ns.db.window.point = ns.db.window.rememberPosition and p or nil
+	self.sessionPoints = self.sessionPoints or {}
+	self.sessionPoints[key] = p
+	if w.rememberPosition then
+		w.point = p
+		w.positions = w.positions or {}
+		w.positions[key] = p
+	else
+		w.point = nil
+	end
+end
+
+-- The spot for the current battleground, else the last one dragged anywhere.
+function MapFrame:SavedPoint()
+	local w = ns.db.window
+	local key = w.viewKey or "default"
+	return (w.rememberPosition and w.positions and w.positions[key])
+		or (self.sessionPoints and self.sessionPoints[key])
+		or w.point or self.sessionPoint
 end
 
 -- Window scale, transparency, map transparency and zoom from settings.
@@ -361,7 +387,7 @@ function MapFrame:StartMoveHint()
 end
 
 function MapFrame:RestorePosition()
-	local f, p = self.frame, ns.db.window.point or self.sessionPoint
+	local f, p = self.frame, self:SavedPoint()
 	f:ClearAllPoints()
 	if p then
 		f:SetPoint(p[1], UIParent, p[2], p[3], p[4])

@@ -177,10 +177,15 @@ local function BuildGeneral(cat)
 			-- with "on" by itself (opening, closing, defaults), which used to wipe the
 			-- saved position whenever the window had not been dragged that session.
 			ns.db.window.rememberPosition = v
+			local w = ns.db.window
 			if not v then
-				ns.db.window.point = nil
-			elseif not ns.db.window.point then
-				ns.db.window.point = ns.MapFrame.sessionPoint
+				w.point, w.positions = nil, nil
+			else
+				if not w.point then w.point = ns.MapFrame.sessionPoint end
+				for key, p in pairs(ns.MapFrame.sessionPoints or {}) do
+					w.positions = w.positions or {}
+					if not w.positions[key] then w.positions[key] = p end
+				end
 			end
 		end), "Off: the window starts in the default place each session.")
 	Checkbox(cat, "behaviour", "autoShow", "Open the map in battlegrounds")
