@@ -1,3 +1,8 @@
+# CallMap 1.0.1
+
+- New default window sizes and zoom for each battleground, from a layout that worked well in matches. Sizes you already set are kept.
+- A fresh install now uses Arathi Basin's own default window instead of the general one.
+
 # CallMap 1.0.0
 
 First full release.

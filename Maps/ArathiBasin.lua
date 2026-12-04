@@ -46,7 +46,7 @@ ns.MapConfig.Register({
 	poiIDs = { [1612] = "stables", [1613] = "stables", [1617] = "blacksmith", [1618] = "blacksmith",
 		[1622] = "lumbermill", [1623] = "lumbermill", [1627] = "goldmine", [1628] = "goldmine",
 		[1632] = "farm", [1633] = "farm" },
-	window = { width = 320, height = 300, zoom = 1 }, -- default window for this map
+	window = { width = 303, height = 288, zoom = 1.75 }, -- default window for this map (Skeide's layout, 1.0.1)
 	textureStates = textureStates,
 	-- Top: 1 2 3 4 5+ HELP. Bottom: SAFE LOST.
 	calls = { "inc1", "inc2", "inc3", "inc4", "inc5", "help", "safe", "lost" },

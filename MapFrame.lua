@@ -330,7 +330,13 @@ function MapFrame:UseView(cfg)
 	local key = cfg and cfg.id or "default"
 	w.views = w.views or {}
 	-- Before 0.6.20 there was one size for everything: it becomes Arathi Basin's.
-	w.viewKey = w.viewKey or "ArathiBasin"
+	-- A fresh install still has the plain default size, which is not anyone's
+	-- Arathi Basin layout: it stays "default", so Arathi Basin gets its own.
+	if not w.viewKey then
+		local d = Config.DEFAULTS.window
+		local fresh = next(w.views) == nil and w.width == d.width and w.height == d.height
+		w.viewKey = fresh and "default" or "ArathiBasin"
+	end
 	if key == w.viewKey then return end
 	w.views[w.viewKey] = { width = w.width, height = w.height, zoom = w.zoom }
 	local v = w.views[key] or (cfg and cfg.window) or {}

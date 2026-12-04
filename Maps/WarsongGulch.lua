@@ -20,7 +20,7 @@ ns.MapConfig.Register({
 	title = "Warsong Gulch",
 	kind = "flags",
 	flagRespawn = 12, -- seconds after a capture before both flags are back (Capping)
-	window = { width = 240, height = 330, zoom = 1.6 }, -- the gulch runs north-south
+	window = { width = 240, height = 330, zoom = 1.6 }, -- the gulch runs north-south (Skeide kept this one)
 	flags = true,
 	-- 489 original, 2106 remake
 	instanceIDs = { [489] = true, [2106] = true },

@@ -42,7 +42,7 @@ ns.MapConfig.Register({
 	radius = 35,
 	textureStates = textureStates,
 	captureSeconds = 300, -- Forever: 5 minutes (Capping's Forever value; retail is 242)
-	window = { width = 250, height = 420, zoom = 2 }, -- the valley runs north-south
+	window = { width = 251, height = 489, zoom = 2.75 }, -- the valley runs north-south (Skeide's layout, 1.0.1)
 	markerScale = 0.65,
 	-- 40 players: smaller teammate dots so towers and timers stay readable.
 	teammateScale = 0.7,
