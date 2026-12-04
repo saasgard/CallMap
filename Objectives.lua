@@ -392,7 +392,7 @@ function Objectives:DeclutterLabels()
 	local list = {}
 	for i = 1, self.count or 0 do
 		local m, rec = self.markers[i], self.order[i]
-		-- Names only on the marker under the mouse (Stian, 2026-12-04): the map
+		-- Names only on the marker under the mouse (Skeide, 2026-12-04): the map
 		-- stays clean, the colours and timers say the rest.
 		local want = on and m:IsShown() and m == self.hovered
 		m.label:SetShown(false)

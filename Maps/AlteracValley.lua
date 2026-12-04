@@ -48,7 +48,7 @@ ns.MapConfig.Register({
 	teammateScale = 0.7,
 	-- Crowded map: names (on hover) shortened ("S. Bunker", "Stonehearth GY").
 	shortLabels = true,
-	-- TIMER posts just "[Tower Point] in 0:33" (Stian: towers burn, no team or "caps").
+	-- TIMER posts just "[Tower Point] in 0:33" (Skeide: towers burn, no team or "caps").
 	shortTimer = true,
 	-- AV groups are large: top 2 5+ 10+ HELP, bottom SAFE LOST.
 	calls = { "inc2", "inc5", "inc10", "help", "safe", "lost" },

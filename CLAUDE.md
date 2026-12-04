@@ -108,7 +108,7 @@ Status: **tested** = Stian confirmed in game; otherwise from code, Capping or Ba
 - AB icon order inside each POIIcons block. Which side of the score display is Alliance (`Score.lua`).
 - WSG subzone names (pick the area once from the title menu to learn an alias).
 - Darkspear Islands map ID and flag announcement wording.
-- `.toc` says `## Author: Stian`. The other addons use **Skeide** (the brand note does too). Ask before changing.
+- Author name is **Skeide** (.toc, LICENSE, code comments). Stian is the person, Skeide the public name.
 - Licence: MIT, "Copyright (c) 2026 Skeide", same file as Postmann and FlashCD (2026-12-04).
 - CurseForge project id 1850433 (`## X-Curse-Project-ID` in the .toc), nothing uploaded yet. `CURSEFORGE.md` and `branding/curseforge-summary.txt` are ready for the page.
 - No tests yet. Other addons test plain logic with a fake WoW under lupa (see the skill's patterns.md).

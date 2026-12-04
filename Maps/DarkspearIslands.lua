@@ -36,7 +36,7 @@ ns.MapConfig.Register({
 	instanceNames = { "Battle for the Darkspear Islands", "Darkspear Islands", "The Darkspear Islands" },
 	mapIDs = {},
 	radius = 40,
-	-- Top: 1 2 3 5+ HELP. Bottom: SAFE LOST. No EFC/FC buttons: the flag line shows the carrier (Stian, 2026-12-01).
+	-- Top: 1 2 3 5+ HELP. Bottom: SAFE LOST. No EFC/FC buttons: the flag line shows the carrier (Skeide, 2026-12-01).
 	calls = { "inc1", "inc2", "inc3", "inc5", "help", "safe", "lost" },
 	secondRow = { "safe", "lost" },
 })

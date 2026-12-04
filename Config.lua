@@ -109,7 +109,7 @@ Config.DEFAULTS = {
 		playerStyle = "arrow", -- your own marker: "arrow" (small, shows facing) or "dot" (like teammates)
 		playerCenter = true, -- gold centre on your own dot
 		playerSize = 16,     -- player arrow size in screen pixels (arrow style)
-		classColor = true,   -- colour dots by class (Stian's choice)
+		classColor = true,   -- colour dots by class (Skeide's choice)
 		color = { 0.85, 0.85, 0.85 }, -- dot colour when classColor is off
 		indicator = false,   -- class-coloured ring behind class icons / portraits
 		names = "hover",     -- "always" | "hover" | "hidden"
@@ -200,7 +200,7 @@ function Config.Init()
 		if beh.supportedOnly == nil then beh.supportedOnly = beh.arathiOnly end
 		beh.arathiOnly = nil
 	end
-	-- 0.6.15: your marker is a small arrow again (Stian: the dot was hard to spot,
+	-- 0.6.15: your marker is a small arrow again (Skeide: the dot was hard to spot,
 	-- the old 22 px arrow covered teammates).
 	local mk = CallMapDB.markers
 	if type(mk) == "table" and not mk.smallArrow then

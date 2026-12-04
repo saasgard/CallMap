@@ -26,7 +26,7 @@ ns.MapConfig.Register({
 	instanceIDs = { [489] = true, [2106] = true },
 	instanceNames = { "Warsong Gulch" },
 	mapIDs = { 1460, 1339, 92, 859 },
-	-- Only HELP and SAFE, one row (Stian's call): area calls go stale in combat,
+	-- Only HELP and SAFE, one row (Skeide's call): area calls go stale in combat,
 	-- where WSG fights happen. The map and flag line stay.
 	calls = { "help", "safe" },
 	-- Click the map where the EFC is: "[Enemy base] EFC", in combat too (MapClicks.lua).
