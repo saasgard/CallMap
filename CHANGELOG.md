@@ -4,6 +4,7 @@
 - Capture timers are always drawn on top, so players standing on a base no longer hide them.
 - Right-click our flag carrier in the carrier row to ping him for the team (assist). There is a key binding for it too.
 - Left-clicking our flag carrier targets him in Darkspear Islands even when his name is not known yet.
+- Names in Cyrillic, Korean and Chinese show as letters instead of boxes.
 
 # CallMap 0.8.2
 

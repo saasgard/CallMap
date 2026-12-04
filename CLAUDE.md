@@ -45,6 +45,7 @@ Status: **tested** = Skeide confirmed in game; otherwise from code, Capping or B
 - Interface 16001. Check every API exists (`C_X and C_X.Y`); wrap risky calls in `pcall`.
 - Secret values: names, chat text, class and more can be secret. `Util` wraps `issecretvalue`; treat secret as unknown. Never compare or index a secret.
 - Two-part character names ("Bear Minimum"). Never split names on spaces.
+- Names come in every alphabet. `SetFont` with one file draws boxes for Cyrillic/CJK, so `Util.Text` builds a `CreateFontFamily` per size with one file per alphabet (0.8.3, Skeide saw boxes in an EFC name).
 - Secure frames are locked in combat: the callout buttons keep the base they had when combat started and refresh on `PLAYER_REGEN_ENABLED`. TIMER can't be offered in combat (a secure click can't read the clock). Map can't be panned, zoomed, moved, resized or closed in combat.
 - Map clicks in combat work through a secure snippet that writes the macro at click time (`MapClicks.lua`).
 - Enemy flag carriers get unit tokens `arena1` / `arena2`, so EFC health shows at any range. Macros: `/target [@arena1,harm] arena1; [@arena2,harm] arena2` and `/ping [@arena1,harm] 1; [@arena2,harm] 1`.

@@ -16,10 +16,56 @@ local issecretvalue = issecretvalue -- nil on clients without secret values
 -- setting (General) and an optional outline, so one setting scales them all.
 local texts = setmetatable({}, { __mode = "k" })
 
+-- Names come in every alphabet (Cyrillic, Korean, Chinese). SetFont with one
+-- file would drop the game's per-alphabet fallbacks and draw boxes, so each
+-- size becomes a font family with one file per alphabet: the base font's own
+-- choice where the client says, else the game's standard file for it.
+local ALPHABETS = {
+	{ "roman", "Fonts\\FRIZQT__.TTF" },
+	{ "russian", "Fonts\\FRIZQT___CYR.TTF" },
+	{ "korean", "Fonts\\2002.TTF" },
+	{ "simplifiedchinese", "Fonts\\ARKai_T.ttf" },
+	{ "traditionalchinese", "Fonts\\blei00d.TTF" },
+}
+local families = {}
+
+local function AlphabetFile(obj, alphabet, fallback)
+	if obj and obj.GetFontObjectForAlphabet then
+		local ok, member = pcall(obj.GetFontObjectForAlphabet, obj, alphabet)
+		if ok and member and member.GetFont then
+			local file = member:GetFont()
+			if type(file) == "string" and file ~= "" then return file end
+		end
+	end
+	return fallback
+end
+
+local function Family(e, size)
+	if not CreateFontFamily then return nil end
+	local flags = e.outline and "OUTLINE" or ""
+	local key = (e.objName or "base") .. "_" .. (e.file or ""):gsub("%W", "") .. "_" .. size .. "_" .. flags
+	if families[key] ~= nil then return families[key] or nil end
+	local members = {}
+	for i, a in ipairs(ALPHABETS) do
+		local file = AlphabetFile(e.obj, a[1], a[2])
+		-- Roman keeps the file this text was styled with (the addon's look).
+		if a[1] == "roman" and e.file then file = e.file end
+		members[i] = { alphabet = a[1], file = file, height = size, flags = flags }
+	end
+	local ok, fam = pcall(CreateFontFamily, "CallMapFont_" .. key, members)
+	families[key] = ok and fam or false
+	return ok and fam or nil
+end
+
 local function StyleText(fs, e)
 	local base = ns.db and ns.db.window and ns.db.window.textSize or 12
 	local size = math.max(7, base + e.delta)
-	if e.file then fs:SetFont(e.file, size, e.outline and "OUTLINE" or "") end
+	local fam = Family(e, size)
+	if fam then
+		fs:SetFontObject(fam)
+	elseif e.file then
+		fs:SetFont(e.file, size, e.outline and "OUTLINE" or "")
+	end
 	if e.outline then fs:SetShadowOffset(1, -1); fs:SetShadowColor(0, 0, 0, 1) end
 end
 
@@ -27,7 +73,9 @@ end
 function Util.Text(fs, delta, outline)
 	local file = fs.GetFont and fs:GetFont()
 	if type(file) ~= "string" then file = STANDARD_TEXT_FONT end
-	local e = { delta = delta or 0, outline = outline, file = file }
+	local obj = fs.GetFontObject and fs:GetFontObject()
+	local objName = obj and obj.GetName and obj:GetName()
+	local e = { delta = delta or 0, outline = outline, file = file, obj = obj, objName = objName }
 	texts[fs] = e
 	StyleText(fs, e)
 	return fs
