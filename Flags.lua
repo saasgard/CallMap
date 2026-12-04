@@ -29,6 +29,7 @@ function Flags:Create(overlay, stripParent)
 	strip:SetWordWrap(true)
 	ns.Util.Text(strip, 0, true)
 	self.strip = strip
+	self.stripParent = stripParent
 	-- Dark band behind the flag lines so they read over the map picture. It sits
 	-- just above the map art and below every marker, so flags and teammates in
 	-- the flag room at the top stay visible.
@@ -79,6 +80,7 @@ function Flags:Clear()
 	self:ResetState()
 	for _, m in ipairs(self.markers or {}) do m:Hide() end
 	if self.strip then self.strip:SetText("") end
+	if self.cols then self:ShowColumns(nil) end
 	if self.band then self.band:Hide() end
 end
 
@@ -221,18 +223,15 @@ end
 
 -- Status strip ---------------------------------------------------------------------------
 
+-- One flag that is out, as { label, time }: the label may be cut short to
+-- fit its half of the line, the time never is.
 local function Describe(s, enemyHolds)
-	local ago = s.since and Util.FormatSeconds(GetTime() - s.since) or nil
+	local ago = s.since and Util.FormatSeconds(GetTime() - s.since) or ""
 	if s.status == "carried" then
-		return string.format("%s |cffffffff%s|r %s", enemyHolds and "|cffe2553dEFC|r" or "|cff4c9affFC|r", s.carrier or "?", ago or "")
+		return { string.format("%s |cffffffff%s|r", enemyHolds and "|cffe2553dEFC|r" or "|cff4c9affFC|r", s.carrier or "?"), ago }
 	elseif s.status == "dropped" then
-		return "|cffffd100dropped|r " .. (ago or "")
-	elseif s.status == "base" then
-		return "at base"
-	elseif s.status == "respawn" then
-		return "captured, respawning"
+		return { (enemyHolds and "Our flag " or "Their flag ") .. "|cffffd100dropped|r", ago }
 	end
-	return "|cff999999?|r"
 end
 
 -- Seconds until a captured flag is back, or nil when unknown or already back.
@@ -252,9 +251,9 @@ function Flags:StripText()
 		local ago = s.since and Util.FormatSeconds(GetTime() - s.since) or ""
 		if s.status == "carried" then
 			local enemy = s.team and s.team ~= mine
-			return string.format("Flag: %s |cffffffff%s|r %s", enemy and "|cffe2553dEFC|r" or "|cff4c9affFC|r", s.carrier or "?", ago)
+			return nil, { { string.format("Flag: %s |cffffffff%s|r", enemy and "|cffe2553dEFC|r" or "|cff4c9affFC|r", s.carrier or "?"), ago } }
 		elseif s.status == "dropped" then
-			return "Flag: |cffffd100dropped|r " .. ago
+			return nil, { { "Flag: |cffffd100dropped|r", ago } }
 		elseif s.status == "respawn" then
 			local left = self:RespawnLeft(s)
 			if left then return "Flag back in " .. Util.FormatSeconds(math.ceil(left)) end
@@ -267,33 +266,77 @@ function Flags:StripText()
 	end
 	local theirs = mine == "Alliance" and "Horde" or "Alliance"
 	-- Our flag is carried by an enemy (EFC); their flag by one of us (FC).
-	-- Compact: only flags that are out ("EFC Name 0:13    FC Name 0:17").
-	-- A flag at base or respawning says nothing; nothing out = no line at all.
+	-- Compact: only flags that are out, EFC in the left half, FC in the right
+	-- ("EFC Name 0:13 | FC Name 0:17"). A flag at base or respawning says
+	-- nothing; nothing out = no line at all.
 	local parts = {}
-	local function add(s, enemyHolds)
-		if s.status == "carried" then
-			parts[#parts + 1] = Describe(s, enemyHolds)
-		elseif s.status == "dropped" then
-			parts[#parts + 1] = (enemyHolds and "Our flag " or "Their flag ") .. Describe(s, enemyHolds)
-		end
-	end
-	add(self.state[mine], true)
-	add(self.state[theirs], false)
+	parts[#parts + 1] = Describe(self.state[mine], true)
+	parts[#parts + 1] = Describe(self.state[theirs], false)
+	if #parts > 0 then return nil, parts end
 	-- After a capture: both flags come back after the respawn time.
 	local left = self:RespawnLeft(self.state[mine])
-	if left and #parts == 0 then
-		parts[1] = "Flags back in " .. Util.FormatSeconds(math.ceil(left))
+	if left then return "Flags back in " .. Util.FormatSeconds(math.ceil(left)) end
+	return nil
+end
+
+-- Two halves of the flag line, each a label (cut with "..." when too long)
+-- followed by its time, on one line.
+function Flags:Columns()
+	if self.cols then return self.cols end
+	self.cols = {}
+	for i = 1, 2 do
+		local label = self.stripParent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		label:SetJustifyH("LEFT")
+		label:SetWordWrap(false)
+		ns.Util.Text(label, 0, true)
+		local time = self.stripParent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		time:SetPoint("LEFT", label, "RIGHT", 4, 0)
+		time:SetWordWrap(false)
+		ns.Util.Text(time, 0, true)
+		self.cols[i] = { label = label, time = time }
 	end
-	if #parts == 0 then return nil end
-	return table.concat(parts, "    ")
+	local vp = ns.MapFrame.viewport
+	self.cols[1].label:SetPoint("TOPLEFT", vp, "TOPLEFT", 5, -3)
+	self.cols[2].label:SetPoint("TOPLEFT", vp, "TOP", 3, -3)
+	return self.cols
+end
+
+function Flags:ShowColumns(parts)
+	local cols = self:Columns()
+	local full = (ns.MapFrame.viewport:GetWidth() or 200) - 10
+	-- One flag out: it gets the whole line. Two: half each.
+	local width = (parts and #parts == 2) and (full / 2 - 4) or full
+	local height = 0
+	for i, c in ipairs(cols) do
+		local part = parts and parts[i]
+		if part then
+			c.time:SetText(part[2])
+			c.label:SetText(part[1])
+			c.label:SetWidth(1000)
+			local room = width - (c.time:GetStringWidth() or 0) - 4
+			local need = (c.label:GetStringWidth() or 0) + 1
+			c.label:SetWidth(math.max(10, math.min(need, room)))
+			c.label:Show()
+			c.time:Show()
+			height = math.max(height, c.label:GetStringHeight() or 0)
+		else
+			c.label:SetText("")
+			c.time:SetText("")
+			c.label:Hide()
+			c.time:Hide()
+		end
+	end
+	return height
 end
 
 function Flags:UpdateStrip()
 	if not self.strip then return end
-	local text = self.active and ns.db.objectives.flagStatus and ns.MapFrame.mapW and self:StripText() or nil
+	local text, parts
+	if self.active and ns.db.objectives.flagStatus and ns.MapFrame.mapW then text, parts = self:StripText() end
 	self.strip:SetText(text or "")
+	local colHeight = (parts or self.cols) and self:ShowColumns(parts) or 0
 	if self.band then
-		local h = text and self.strip.GetStringHeight and self.strip:GetStringHeight()
+		local h = text and self.strip.GetStringHeight and self.strip:GetStringHeight() or (parts and colHeight)
 		if h and h > 0 then
 			self.band:SetHeight(h + 6)
 			self.band:Show()

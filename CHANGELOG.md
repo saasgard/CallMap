@@ -7,6 +7,8 @@
 - Names in Cyrillic, Korean and Chinese show as letters instead of boxes.
 - The window is easier to move: drag anywhere on the title bar, the window edge or the status line, or hold Alt and drag the map. Dragging a locked window tells you how to unlock it.
 - Each battleground remembers where you put the window, like it already did for size and zoom.
+- The window no longer jumps when you start dragging it.
+- The flag line at the top of the map stays on one line: EFC on the left, FC on the right, a long name is cut short so the timers always show.
 
 # CallMap 0.8.2
 
