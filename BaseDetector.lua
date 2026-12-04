@@ -9,7 +9,8 @@
 --      set by the game's area triggers. Matched against the objective names the
 --      client reports (same language), plus aliases learned from manual picks.
 --   3. Manual: right-click a base on the map or /bgqc base <name>. A manual pick
---      wins until /bgqc base auto, a right-click on the same base, or leaving.
+--      wins until /bgqc base auto, a right-click on the same base, leaving, or
+--      until detection sees you arrive at or leave a base (you moved on).
 --
 -- Anti-flicker: a new base must stay the candidate for `enterDelay` seconds; the
 -- current base is kept while the player is within radius x `exitFactor`, and is
@@ -101,10 +102,12 @@ function Detector:FromSubzone()
 	if type(text) ~= "string" then return nil end
 	if text == "" then
 		-- Blank subzone: only meaningful where the config says so (Warsong Gulch middle).
+		-- Elsewhere the ground between bases often has no name: not at a base. (It
+		-- used to mean "no data", which kept the last base until the next one.)
 		for _, rec in ipairs(list) do
 			if rec.empty then return rec end
 		end
-		return nil
+		return false
 	end
 	local lower = text:lower()
 	local alias = ns.db.detection.aliases[lower]
@@ -158,6 +161,9 @@ function Detector:Update()
 			self.current, self.source, self.pending = candidate, source, nil
 		end
 	end
+	-- A hand pick lasts until detection itself moves on (arrives at or leaves a
+	-- base), so walking to the next base no longer keeps the old pick.
+	if self.manual and self.current ~= self.manualFrom then self.manual = nil end
 	self:Apply()
 end
 
@@ -255,7 +261,7 @@ end
 
 function Detector:SetManual(rec)
 	if rec and self.manual == rec then rec = nil end -- clicking the same base again clears it
-	self.manual = rec
+	self.manual, self.manualFrom = rec, self.current
 	-- Learn the subzone name as an alias when the client's area name didn't match.
 	if rec and self.subzone and self.subzone ~= "" and rec.key and self:FromSubzone() ~= rec then
 		ns.db.detection.aliases[self.subzone:lower()] = rec.key
@@ -272,7 +278,7 @@ function Detector:SetManualByName(word)
 	word = word:lower()
 	for _, rec in ipairs(Objectives()) do
 		if (rec.key and rec.key:find(word, 1, true)) or (rec.name and rec.name:lower():find(word, 1, true)) then
-			self.manual = rec
+			self.manual, self.manualFrom = rec, self.current
 			self:Apply()
 			return true
 		end
