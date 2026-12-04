@@ -36,6 +36,15 @@ local function PingFC(unit)
 	if unit then return "/ping " .. PING_FC_ARENA .. "; [@" .. unit .. ",exists] 4" end
 	return "/ping " .. PING_FC_ARENA
 end
+-- Target our carrier the same way: the friendly arena token first (Darkspear,
+-- tested 2026-12-04: our carrier holds one), then the group unit, then the
+-- announced name as a last resort.
+local function TargetFC(unit, name)
+	local m = "/target [@arena1,help] arena1; [@arena2,help] arena2"
+	if unit then m = m .. "; [@" .. unit .. ",exists] " .. unit end
+	if name and not unit then m = m .. "\n/targetexact " .. name end
+	return m
+end
 local RED, BLUE = { 0.80, 0.22, 0.20 }, { 0.22, 0.48, 0.90 }
 
 local function Plain(v) return Util.Plain(v) end
@@ -137,12 +146,16 @@ function Carriers:Init(holder)
 	self.efc = efc
 
 	local fc = CreateSide(holder, "CallMapFCButton", BLUE)
+	fc:SetAttribute("type1", "macro")
+	fc:SetAttribute("macrotext1", TargetFC(nil, nil))
 	fc:SetAttribute("type2", "macro")
 	fc:SetAttribute("macrotext2", PingFC(nil))
 	fc:SetScript("OnEnter", function(btn)
 		GameTooltip:SetOwner(btn, "ANCHOR_TOP")
 		GameTooltip:SetText("Our flag carrier")
-		GameTooltip:AddLine(btn.targetName and ("Left-click: target " .. btn.targetName) or "Nobody carries their flag", 1, 1, 1, true)
+		local who = btn.targetName and ("Left-click: target " .. btn.targetName)
+			or (btn.hasCarrier and "Left-click: target him") or "Nobody carries their flag"
+		GameTooltip:AddLine(who, 1, 1, 1, true)
 		GameTooltip:AddLine("Right-click: ping him for your team (assist)", 1, 1, 1)
 		if Util.InCombat() then GameTooltip:AddLine("In combat: targets and pings who carried it when combat started", 0.7, 0.7, 0.7, true) end
 		GameTooltip:Show()
@@ -262,6 +275,7 @@ function Carriers:Update()
 	local fcName = Flags:Carrier("fc")
 	fcName = type(fcName) == "string" and Plain(fcName) or nil
 	local fcUnit = GroupUnit(fcName) or friendUnit
+	self.fc.hasCarrier = (fcName or fcUnit) and true or nil
 	if fcName or fcUnit then
 		SetName(self.fc, "|cff60a0ffFC|r", fcName, fcUnit)
 	else
@@ -271,18 +285,14 @@ function Carriers:Update()
 	-- Target macro for our FC: only out of combat (game rule).
 	if not Util.InCombat() then
 		local short = fcName and (fcName:match("^([^%-]+)") or fcName) or nil
-		if short ~= self.fc.targetName then
-			self.fc.targetName = short
-			self.fc:SetAttribute("type1", short and "macro" or nil)
-			self.fc:SetAttribute("macrotext1", short and ("/targetexact " .. short) or nil)
-		end
-		-- Ping macro follows the carrier's unit token (raidN moves when the group changes).
-		local pingUnit = GroupUnit(fcName)
-		if pingUnit ~= self.fc.pingUnit or not self.fc.pingSet then
-			self.fc.pingUnit, self.fc.pingSet = pingUnit, true
-			local macro = PingFC(pingUnit)
-			self.fc:SetAttribute("macrotext2", macro)
-			self.pingFCKey:SetAttribute("macrotext", macro)
+		-- Both macros follow the carrier's unit token (raidN moves when the group changes).
+		local unit = GroupUnit(fcName)
+		if short ~= self.fc.targetName or unit ~= self.fc.macroUnit or not self.fc.macroSet then
+			self.fc.targetName, self.fc.macroUnit, self.fc.macroSet = short, unit, true
+			self.fc:SetAttribute("macrotext1", TargetFC(unit, short))
+			local ping = PingFC(unit)
+			self.fc:SetAttribute("macrotext2", ping)
+			self.pingFCKey:SetAttribute("macrotext", ping)
 		end
 	end
 	-- Flag carrier marks on units we can see: fills in a carrier the flag
