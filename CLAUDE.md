@@ -101,6 +101,8 @@ Status: **tested** = Skeide confirmed in game; otherwise from code, Capping or B
 
 ## Reference addons (facts and ideas only)
 
+Where they are: `BattlegroundMapForever_6.1.8.zip` and `REPorter-v3.1.1.zip` in Skeide's Downloads (Nedlastinger, `C:\Users\stian\Downloads`); Capping and OPie are installed in `_forever_\Interface\AddOns`. Unzip copies into the scratchpad for the normalized line diff, never into AddOns. 0.8.3-0.8.5 checked 2026-12-04: only generic one-liners match (`GetCursorPosition()`, `SetJustifyH("LEFT")`).
+
 - REPorter 3.1.1: Alliance is the left score bar; guard for timers when joining late.
 - Capping (BigWigs): widget IDs, AB tick table, AV 300 s, DI POI ids and bonus sizes.
 - BattlegroundMapForever 6.1.8 (MIT, me0wg4ming): AV icon table, arena1/2 carriers, secure macro written at click time by mouse hit-test.
