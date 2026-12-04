@@ -354,7 +354,9 @@ function MapFrame:SavePosition()
 	if f.SetUserPlaced and f.IsUserPlaced and f:IsUserPlaced() then f:SetUserPlaced(false) end
 	local left, top = f:GetLeft(), f:GetTop()
 	if not (left and top) then return end
-	local p = { "TOPLEFT", "BOTTOMLEFT", math.floor(left + 0.5), math.floor(top + 0.5) }
+	-- [5] is the width it had, so a window of another size can keep the same
+	-- right edge when it was nearer the right side of the screen.
+	local p = { "TOPLEFT", "BOTTOMLEFT", math.floor(left + 0.5), math.floor(top + 0.5), math.floor((f:GetWidth() or 0) + 0.5) }
 	local w = ns.db.window
 	local key = w.viewKey or "default"
 	-- Each battleground keeps its own spot (w.positions); w.point is the last
@@ -418,9 +420,19 @@ end
 
 function MapFrame:RestorePosition()
 	local f, p = self.frame, self:SavedPoint()
+	local width = ns.db.window.width
 	f:ClearAllPoints()
 	if p then
-		f:SetPoint(p[1], UIParent, p[2], p[3], p[4])
+		local x = p[3]
+		-- A spot saved at another width (another battleground's window, or before
+		-- a resize): keep the edge that was nearer the screen side. A window kept
+		-- at the right no longer runs off the screen and gets pushed against it.
+		local was = tonumber(p[5])
+		if was and was > 0 and was ~= width then
+			local sw = UIParent:GetWidth() * UIParent:GetEffectiveScale() / f:GetEffectiveScale()
+			if sw - (x + was) < x then x = x + was - width end
+		end
+		f:SetPoint(p[1], UIParent, p[2], x, p[4])
 	else
 		f:SetPoint("RIGHT", UIParent, "RIGHT", -60, 60)
 	end

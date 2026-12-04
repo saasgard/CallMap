@@ -1,6 +1,7 @@
 # CallMap 0.8.5
 
 - Alterac Valley shows its full map instead of the bare, undiscovered-looking base picture.
+- A battleground you have not placed the window in yet opens it where you last had it, keeping the same right edge when the window sits on the right side of the screen. Before, a wider window ran off the screen and got pushed against the edge.
 
 # CallMap 0.8.4
 
