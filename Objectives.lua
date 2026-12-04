@@ -82,7 +82,14 @@ local function CreateMarker(parent)
 	a:SetDuration(0.6)
 	m.pulse = ag
 
-	m.timer = m:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	-- Timers sit on their own child frame raised above the teammate dots
+	-- (canvas + 9..11) and their names (canvas + 14), so a player standing on
+	-- a base never hides its countdown. The overlay is canvas + 2.
+	m.timerFrame = CreateFrame("Frame", nil, m)
+	m.timerFrame:SetAllPoints()
+	m.timerLevel = parent:GetFrameLevel() + 16
+	m.timerFrame:SetFrameLevel(m.timerLevel)
+	m.timer = m.timerFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	ns.Util.Text(m.timer, -1, true)
 	m.timer:SetPoint("BOTTOM", m, "TOP", 0, 1)
 
@@ -120,6 +127,8 @@ local function CreateMarker(parent)
 			self:SetFrameLevel(self.baseLevel)
 			self.baseLevel = nil
 		end
+		self.timerFrame:SetFrameLevel(self.timerLevel) -- keep the timer above players
+
 		Objectives:DeclutterLabels()
 		GameTooltip_Hide()
 	end)

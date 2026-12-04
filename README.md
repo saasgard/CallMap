@@ -1,4 +1,4 @@
-# CallMap 0.8.2
+# CallMap 0.8.3
 **Battleground Map and Quick Calls** (formerly BG QuickCall)
 
 ## Upgrading from BG QuickCall
@@ -105,7 +105,7 @@ from `Maps\`. Each one works differently:
 - **Battle for the Darkspear Islands**: the four capture points the game puts
   on the map, ownership learned as in Alterac Valley, and the middle flag drawn
   where the game reports it. The flag carrier line appears once the game's flag
-  announcement wording has been recognised. Buttons: 1 2 3 5+ HELP, second
+  announcement wording has been recognised. Buttons: 1 2 3 4 5+ HELP, second
   row SAFE LOST (no flag carrier buttons: the flag line already shows the carrier). Its map is remembered after your first match, which makes
   `/bgqc preview di` work.
 

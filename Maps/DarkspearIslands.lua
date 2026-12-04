@@ -36,7 +36,8 @@ ns.MapConfig.Register({
 	instanceNames = { "Battle for the Darkspear Islands", "Darkspear Islands", "The Darkspear Islands" },
 	mapIDs = {},
 	radius = 40,
-	-- Top: 1 2 3 5+ HELP. Bottom: SAFE LOST. No EFC/FC buttons: the flag line shows the carrier (Skeide, 2026-12-01).
-	calls = { "inc1", "inc2", "inc3", "inc5", "help", "safe", "lost" },
+	-- Top: 1 2 3 4 5+ HELP, same as Arathi Basin (Skeide, 2026-12-04). Bottom: SAFE LOST.
+	-- No EFC/FC buttons: the flag line shows the carrier (Skeide, 2026-12-01).
+	calls = { "inc1", "inc2", "inc3", "inc4", "inc5", "help", "safe", "lost" },
 	secondRow = { "safe", "lost" },
 })

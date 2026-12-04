@@ -1,3 +1,8 @@
+# CallMap 0.8.3
+
+- Darkspear Islands has the same first row of buttons as Arathi Basin: 1 2 3 4 5+ HELP.
+- Capture timers are always drawn on top, so players standing on a base no longer hide them.
+
 # CallMap 0.8.2
 
 - The key bindings are under Keybindings > CallMap.

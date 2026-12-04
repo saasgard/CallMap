@@ -1,6 +1,6 @@
 # CallMap (formerly BG QuickCall)
 
-Battleground map and one-click callouts for WoW Forever 1.60.1 (Interface 16001). Version 0.8.2.
+Battleground map and one-click callouts for WoW Forever 1.60.1 (Interface 16001). Version 0.8.3.
 Arathi Basin, Warsong Gulch, Alterac Valley and Battle for the Darkspear Islands.
 
 Also read the global skill `wow-forever-addons` (`~\.claude\skills\wow-forever-addons`) before changing code. It holds the client facts shared by all of Skeide's addons. This file holds what is specific to CallMap.
@@ -28,7 +28,7 @@ Also read the global skill `wow-forever-addons` (`~\.claude\skills\wow-forever-a
   - Arathi Basin: `1 2 3 4 5+ HELP`, second row `SAFE LOST`.
   - Warsong Gulch: only `HELP SAFE`, one row. Area calls go stale in combat, where WSG fights happen. Map clicks post EFC location instead.
   - Alterac Valley: `2 5+ 10+ HELP`, second row `SAFE LOST` (big groups).
-  - Darkspear Islands: `1 2 3 5+ HELP`, second row `SAFE LOST`. No EFC/FC buttons, the flag line shows the carrier (2026-12-01).
+  - Darkspear Islands: `1 2 3 4 5+ HELP` like Arathi Basin (2026-12-04), second row `SAFE LOST`. No EFC/FC buttons, the flag line shows the carrier (2026-12-01).
   - Each row shares the full width. Buttons show only the number; the chat text is still "[Farm] 2 INC".
 - **WSG areas are said from your own side**: "Our base", "Mid", "Enemy base" (internally silverwing / mid / warsong).
 - **Base names only on mouse hover** ("Base names on hover", 2026-12-04), so the map stays clean. AV names are shortened ("S. Bunker", "Stonehearth GY").
@@ -95,6 +95,7 @@ Status: **tested** = Skeide confirmed in game; otherwise from code, Capping or B
 - 0.8.0: renamed to "CallMap - Battleground Map and Quick Calls".
 - 0.8.1: `CallMap.tga` icon in `## IconTexture`; migration copy only.
 - 0.8.2: keybinding help says Keybindings > CallMap. Rewrote the parts that were near-verbatim from BattlegroundMapForever (carrier health, arena units, macros, MatchSeconds, ResText).
+- 0.8.3: DI first row matches AB (adds 4). Capture timers on their own child frame (overlay + 16) so teammate dots and names never cover them.
 
 ## Reference addons (facts and ideas only)
 
