@@ -45,7 +45,7 @@ Status: **tested** = Skeide confirmed in game; otherwise from code, Capping or B
 - Interface 16001. Check every API exists (`C_X and C_X.Y`); wrap risky calls in `pcall`.
 - Secret values: names, chat text, class and more can be secret. `Util` wraps `issecretvalue`; treat secret as unknown. Never compare or index a secret.
 - Two-part character names ("Bear Minimum"). Never split names on spaces.
-- Names come in every alphabet. `SetFont` with one file draws boxes for Cyrillic/CJK, so `Util.Text` builds a `CreateFontFamily` per size with one file per alphabet (0.8.3, Skeide saw boxes in an EFC name).
+- Names come in every alphabet. `SetFont` with one file draws boxes for Cyrillic/CJK, so `Util.Text` builds a `CreateFontFamily` per size with one file per alphabet (0.8.3, tested: CreateFontFamily exists on Forever and non-Latin names now read).
 - Secure frames are locked in combat: the callout buttons keep the base they had when combat started and refresh on `PLAYER_REGEN_ENABLED`. TIMER can't be offered in combat (a secure click can't read the clock). Map can't be panned, zoomed, moved, resized or closed in combat.
 - Map clicks in combat work through a secure snippet that writes the macro at click time (`MapClicks.lua`).
 - Enemy flag carriers get unit tokens `arena1` / `arena2`, so EFC health shows at any range. Macros: `/target [@arena1,harm] arena1; [@arena2,harm] arena2` and `/ping [@arena1,harm] 1; [@arena2,harm] 1`.
@@ -106,7 +106,7 @@ Status: **tested** = Skeide confirmed in game; otherwise from code, Capping or B
 
 ## Open or untested
 
-- Tested in a DI match (0.8.3, 2026-12-04): DI first row 1 2 3 4 5+ HELP, timers drawn above teammates, EFC row with the attack ping, FC assist ping. In DI our carrier holds a friendly arena token (`[@arena1,help]`), so FC target and ping use it first. Still to check: FC targeting, FC row in WSG, pings in combat, map clicks in combat, AV icon table, DI flag timer, the score estimate.
+- Tested in a DI match (0.8.3, 2026-12-04): DI first row 1 2 3 4 5+ HELP, timers drawn above teammates, EFC row with the attack ping, FC assist ping. In DI our carrier holds a friendly arena token (`[@arena1,help]`), so FC target and ping use it first. FC row shows our carrier with name (tested). Still to check: FC left-click targeting, FC row in WSG, pings in combat, map clicks in combat, AV icon table, DI flag timer, the score estimate.
 - AB icon order inside each POIIcons block. Which side of the score display is Alliance (`Score.lua`).
 - WSG subzone names (pick the area once from the title menu to learn an alias).
 - Darkspear Islands map ID and flag announcement wording.
