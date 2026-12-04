@@ -178,7 +178,7 @@ function MapClicks:Init()
 		local f = ns.MapFrame.frame
 		if not f then return end
 		ns.MapFrame.dragging = nil
-		ns.MapFrame.moving = nil
+		ns.MapFrame:StopMove()
 		if f:IsMovable() then
 			f:StopMovingOrSizing()
 			if f:GetLeft() then ns.MapFrame:SavePosition() end

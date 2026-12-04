@@ -62,15 +62,44 @@ function MapFrame:StartMove()
 		return
 	end
 	if Frozen() then return end
-	self.moving = true
-	f:StartMoving()
+	local left, top = f:GetLeft(), f:GetTop()
+	if not (left and top) then return end
+	-- The addon moves the window itself instead of StartMoving: the client
+	-- re-anchored it at drag start and it jumped (Skeide, 2026-12-04). Here the
+	-- anchor stays the saved TOPLEFT and only follows the cursor's movement.
+	local s = f:GetEffectiveScale()
+	local cx, cy = GetCursorPosition()
+	self.moving = { cx / s, cy / s, left, top }
+	f:ClearAllPoints()
+	f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+	if not self.mover then
+		self.mover = CreateFrame("Frame")
+		self.mover:SetScript("OnUpdate", function() MapFrame:FollowCursor() end)
+	end
+	self.mover:Show()
+end
+
+function MapFrame:FollowCursor()
+	local m, f = self.moving, self.frame
+	if not m then self.mover:Hide() return end
+	if not IsMouseButtonDown("LeftButton") then self:StopMove() return end
+	local s = f:GetEffectiveScale()
+	local cx, cy = GetCursorPosition()
+	local x, y = m[3] + cx / s - m[1], m[4] + cy / s - m[2]
+	-- Keep the window on the screen.
+	local sw = UIParent:GetWidth() * UIParent:GetEffectiveScale() / s
+	local sh = UIParent:GetHeight() * UIParent:GetEffectiveScale() / s
+	x = Util.Clamp(x, 0, math.max(0, sw - f:GetWidth()))
+	y = Util.Clamp(y, math.min(f:GetHeight(), sh), sh)
+	f:ClearAllPoints()
+	f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
 end
 
 function MapFrame:StopMove()
 	if not self.moving then return end
 	self.moving = nil
+	if self.mover then self.mover:Hide() end
 	self.movedAt = GetTime()
-	self.frame:StopMovingOrSizing()
 	self:SavePosition()
 end
 
