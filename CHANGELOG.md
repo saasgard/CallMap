@@ -2,6 +2,7 @@
 
 - Darkspear Islands has the same first row of buttons as Arathi Basin: 1 2 3 4 5+ HELP.
 - Capture timers are always drawn on top, so players standing on a base no longer hide them.
+- Right-click our flag carrier in the carrier row to ping him for the team (assist). There is a key binding for it too.
 
 # CallMap 0.8.2
 

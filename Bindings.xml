@@ -14,4 +14,5 @@
 	<!-- Flag carriers (Carriers.lua): fixed macros on hidden secure buttons, work in combat. -->
 	<Binding name="CLICK CallMapTargetEFC:LeftButton" category="BINDING_HEADER_BGQUICKCALL"/>
 	<Binding name="CLICK CallMapPingEFC:LeftButton" category="BINDING_HEADER_BGQUICKCALL"/>
+	<Binding name="CLICK CallMapPingFC:LeftButton" category="BINDING_HEADER_BGQUICKCALL"/>
 </Bindings>

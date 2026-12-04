@@ -13,8 +13,9 @@
 --     FontString, which may show it; the addon never reads the number.
 --
 -- EFC: left-click targets him, right-click pings him (attack) for the team.
--- FC: left-click targets him (name set out of combat, so it may lag in combat).
--- Keys: Options > Keybindings > CallMap (Target EFC, Ping EFC).
+-- FC: left-click targets him, right-click pings him (assist). Both are set out
+-- of combat, so they may lag in combat (Darkspear arena tokens excepted).
+-- Keys: Options > Keybindings > CallMap (Target EFC, Ping EFC, Ping FC).
 local _, ns = ...
 local Util, MapData = ns.Util, ns.MapData
 
@@ -26,6 +27,15 @@ local TICK = 0.2
 -- unit exists and is an enemy. Ping type 1 = attack (works in any client language).
 local TARGET_EFC = "/target [@arena1,harm] arena1; [@arena2,harm] arena2"
 local PING_EFC = "/ping [@arena1,harm] 1; [@arena2,harm] 1"
+-- Our carrier gets an "assist" ping (type 4; the numeric ping ids come from the
+-- table in OPie's ActionBook: 1 attack, 2 warning, 3 on my way, 4 assist).
+-- In Darkspear a friendly carrier may hold an arena token, which is always
+-- current; otherwise the group unit found by name, set out of combat.
+local PING_FC_ARENA = "[@arena1,help] 4; [@arena2,help] 4"
+local function PingFC(unit)
+	if unit then return "/ping " .. PING_FC_ARENA .. "; [@" .. unit .. ",exists] 4" end
+	return "/ping " .. PING_FC_ARENA
+end
 local RED, BLUE = { 0.80, 0.22, 0.20 }, { 0.22, 0.48, 0.90 }
 
 local function Plain(v) return Util.Plain(v) end
@@ -127,11 +137,14 @@ function Carriers:Init(holder)
 	self.efc = efc
 
 	local fc = CreateSide(holder, "CallMapFCButton", BLUE)
+	fc:SetAttribute("type2", "macro")
+	fc:SetAttribute("macrotext2", PingFC(nil))
 	fc:SetScript("OnEnter", function(btn)
 		GameTooltip:SetOwner(btn, "ANCHOR_TOP")
 		GameTooltip:SetText("Our flag carrier")
 		GameTooltip:AddLine(btn.targetName and ("Left-click: target " .. btn.targetName) or "Nobody carries their flag", 1, 1, 1, true)
-		if Util.InCombat() then GameTooltip:AddLine("In combat: targets who carried it when combat started", 0.7, 0.7, 0.7, true) end
+		GameTooltip:AddLine("Right-click: ping him for your team (assist)", 1, 1, 1)
+		if Util.InCombat() then GameTooltip:AddLine("In combat: targets and pings who carried it when combat started", 0.7, 0.7, 0.7, true) end
 		GameTooltip:Show()
 	end)
 	fc:SetScript("OnLeave", GameTooltip_Hide)
@@ -146,9 +159,11 @@ function Carriers:Init(holder)
 		k:SetAttribute("type", "macro")
 		k:SetAttribute("macrotext", macro)
 		k:Hide()
+		return k
 	end
 	KeyButton("CallMapTargetEFC", TARGET_EFC)
 	KeyButton("CallMapPingEFC", PING_EFC)
+	self.pingFCKey = KeyButton("CallMapPingFC", PingFC(nil))
 
 	local driver = CreateFrame("Frame")
 	local acc = 0
@@ -261,6 +276,14 @@ function Carriers:Update()
 			self.fc:SetAttribute("type1", short and "macro" or nil)
 			self.fc:SetAttribute("macrotext1", short and ("/targetexact " .. short) or nil)
 		end
+		-- Ping macro follows the carrier's unit token (raidN moves when the group changes).
+		local pingUnit = GroupUnit(fcName)
+		if pingUnit ~= self.fc.pingUnit or not self.fc.pingSet then
+			self.fc.pingUnit, self.fc.pingSet = pingUnit, true
+			local macro = PingFC(pingUnit)
+			self.fc:SetAttribute("macrotext2", macro)
+			self.pingFCKey:SetAttribute("macrotext", macro)
+		end
 	end
 	-- Flag carrier marks on units we can see: fills in a carrier the flag
 	-- message missed (joined late, other wording).
@@ -270,3 +293,4 @@ end
 -- Key binding names (Bindings.xml).
 _G["BINDING_NAME_CLICK CallMapTargetEFC:LeftButton"] = "Target enemy flag carrier"
 _G["BINDING_NAME_CLICK CallMapPingEFC:LeftButton"] = "Ping enemy flag carrier (attack)"
+_G["BINDING_NAME_CLICK CallMapPingFC:LeftButton"] = "Ping our flag carrier (assist)"

@@ -133,7 +133,7 @@ local function BuildButtons(cat)
 	Checkbox(cat, "callouts", "mapClicks", "Map clicks work in combat",
 		"Bases: the base menu opens in combat too. Warsong Gulch: click where the enemy flag carrier is to call \"[Enemy base] EFC\". While in combat the map can't be panned, zoomed or moved.")
 	Checkbox(cat, "callouts", "carriers", "Flag carrier row (WSG, Darkspear)",
-		"EFC and FC with health above the buttons. Click the EFC to target him, right-click to ping him. Works in combat.")
+		"EFC and FC with health above the buttons. Click the EFC to target him, right-click to ping him. Right-click our FC to ping him (assist). Works in combat.")
 	Slider(cat, "callouts", "height", "Button size (height)", 16, 40, 1, "Width fills the bar.")
 	Slider(cat, "callouts", "spacing", "Button spacing", 0, 10, 1)
 	Button(cat, "Button labels", "Edit labels", function() Options:OpenTextEditor() end,

@@ -51,8 +51,9 @@ seen in a match yet.
   "Map clicks work in combat".
 - **Flag carrier row** (WSG, Darkspear) above the buttons: EFC and FC with
   health. The EFC comes from the game's arena1/arena2 tokens, so health shows
-  even far away. Left-click the EFC to target, right-click to ping him. Keys:
-  "Target enemy flag carrier", "Ping enemy flag carrier". Carriers are also
+  even far away. Left-click the EFC to target, right-click to ping him. Right-click
+  our FC to ping him (assist). Keys: "Target enemy flag carrier", "Ping enemy
+  flag carrier", "Ping our flag carrier". Carriers are also
   picked up from the flag icon the game puts on units (joined late).
 - **Alterac Valley attacker from the icon.** Fixed table of the game's icon
   numbers (graveyard 4/14, tower 9/12 = assaulted by Alliance/Horde, 55 burnt).

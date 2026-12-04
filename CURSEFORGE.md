@@ -30,7 +30,7 @@ It supports Arathi Basin, Warsong Gulch, Alterac Valley and Battle for the Darks
 ## Flag carriers
 
 - In Warsong Gulch the flags are drawn on the map. A line at the top shows who has each flag and for how long, and after a capture it counts down until the flags are back.
-- A carrier row shows EFC and FC health. Left-click the EFC to target them, right-click to ping. Both have key bindings.
+- A carrier row shows EFC and FC health. Left-click the EFC to target them, right-click to ping. Right-click your own FC to ping them for help. All have key bindings.
 - You can click the map where the EFC is to post "[Enemy base] EFC", "[Mid] EFC" or "[Our base] EFC". This works in combat too.
 - In Darkspear Islands the middle flag is on the map, with its respawn timer.
 

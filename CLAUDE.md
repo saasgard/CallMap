@@ -95,7 +95,7 @@ Status: **tested** = Skeide confirmed in game; otherwise from code, Capping or B
 - 0.8.0: renamed to "CallMap - Battleground Map and Quick Calls".
 - 0.8.1: `CallMap.tga` icon in `## IconTexture`; migration copy only.
 - 0.8.2: keybinding help says Keybindings > CallMap. Rewrote the parts that were near-verbatim from BattlegroundMapForever (carrier health, arena units, macros, MatchSeconds, ResText).
-- 0.8.3: DI first row matches AB (adds 4). Capture timers on their own child frame (overlay + 16) so teammate dots and names never cover them.
+- 0.8.3: DI first row matches AB (adds 4). Capture timers on their own child frame (overlay + 16) so teammate dots and names never cover them. FC right-click pings assist (`/ping ... 4`; ping ids 1 attack, 2 warning, 3 on my way, 4 assist, from OPie ActionBook), key `CLICK CallMapPingFC`.
 
 ## Reference addons (facts and ideas only)
 
