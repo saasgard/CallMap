@@ -100,24 +100,12 @@ function Detector:FromSubzone()
 	self.subzone = text
 	local list = Objectives()
 	if type(text) ~= "string" then return nil end
-	-- The battleground's own name (what the minimap shows on unnamed ground) is
-	-- the same as no subzone: Darkspear's middle says "Darkspear Islands".
-	local zoneName = Util.Plain(GetRealZoneText())
-	if text ~= "" and type(zoneName) == "string" and text:lower() == zoneName:lower() then text = "" end
 	if text == "" then
 		-- Blank subzone: only meaningful where the config says so (Warsong Gulch middle).
 		-- Elsewhere the ground between bases often has no name: not at a base. (It
 		-- used to mean "no data", which kept the last base until the next one.)
 		for _, rec in ipairs(list) do
 			if rec.empty then return rec end
-		end
-		-- Learned by picking a callout area by hand on blank ground (Darkspear Mid).
-		local cfg = MapConfig.Current()
-		local blank = cfg and ns.db.detection.aliases["blank:" .. cfg.id]
-		if blank then
-			for _, rec in ipairs(list) do
-				if rec.zone and rec.key == blank then return rec end
-			end
 		end
 		return false
 	end
@@ -275,15 +263,8 @@ function Detector:SetManual(rec)
 	if rec and self.manual == rec then rec = nil end -- clicking the same base again clears it
 	self.manual, self.manualFrom = rec, self.current
 	-- Learn the subzone name as an alias when the client's area name didn't match.
-	if rec and self.subzone and rec.key and self:FromSubzone() ~= rec then
-		if self.subzone ~= "" then
-			ns.db.detection.aliases[self.subzone:lower()] = rec.key
-		elseif rec.zone then
-			-- Blank ground counts only for callout areas (Darkspear Mid), and only
-			-- in this battleground: between bases a blank name means "no base".
-			local cfg = MapConfig.Current()
-			if cfg then ns.db.detection.aliases["blank:" .. cfg.id] = rec.key end
-		end
+	if rec and self.subzone and self.subzone ~= "" and rec.key and self:FromSubzone() ~= rec then
+		ns.db.detection.aliases[self.subzone:lower()] = rec.key
 	end
 	self:Apply()
 end
@@ -345,15 +326,13 @@ function Detector:Report()
 	for _, rec in ipairs(Objectives()) do
 		if rec.x then
 			local d = self.distances and self.distances[rec]
-			local name = rec.name .. (rec.flagHome and (rec.learned and " (where the flag rests)" or " (estimate: centre of the bases)") or "")
-			P(string.format("  %s [%s] at %.4f, %.4f%s, radius %d", name, tostring(rec.key), rec.x, rec.y,
+			P(string.format("  %s [%s] at %.4f, %.4f%s, radius %d", rec.name, tostring(rec.key), rec.x, rec.y,
 				d and string.format(", %.0f %s away", d, self.yardsKnown and "yd" or "units") or "", MapConfig.Radius(cfg, rec.key)))
 		else
 			P(string.format("  %s [%s] area, by subzone: %s", rec.name, tostring(rec.key),
 				table.concat(rec.subzones or {}, ", ") .. (rec.empty and " or blank" or "")))
 		end
 	end
-	if self.lastError then P("last detection error:", self.lastError) end
 	local rec, source = self:Shown()
 	P("at:", rec and (rec.name .. " via " .. source) or "none", "| source available:", tostring(self.available))
 end

@@ -22,8 +22,6 @@ ns.MapConfig = MapConfig
 	anyPOI        true: every POI the client reports is an objective (keyed by its name)
 	zones         list of { key, name, subzones = {...}, empty = true? }: callout areas
 	              with no map icon (WSG). empty = used when the subzone text is blank.
-	flagMid       { key, name, empty? }: a callout spot where the neutral flag sits at
-	              home (Darkspear). Its position is learned from the flag (Flags.lua).
 	textureStates { [textureIndex] = { state, faction } } fixed icon table (AB only)
 	calls         call ids shown on the bar for this battleground (see Config.CALLS)
 	markerScale   marker size factor (AV has many objectives)
@@ -37,7 +35,6 @@ function MapConfig.Register(cfg)
 	cfg.objectives = cfg.objectives or {}
 	for _, o in ipairs(cfg.objectives) do cfg.byKey[o.key] = o end
 	for _, z in ipairs(cfg.zones or {}) do cfg.byKey[z.key] = z end
-	if cfg.flagMid then cfg.byKey[cfg.flagMid.key] = cfg.flagMid end
 	if cfg.calls then
 		cfg.callSet = {}
 		for _, id in ipairs(cfg.calls) do cfg.callSet[id] = true end
