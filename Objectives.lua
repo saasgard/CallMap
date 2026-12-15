@@ -200,7 +200,23 @@ function Objectives:BuildZones()
 		local saved = ns.db.objectiveCoords[self.mapID]
 		saved = saved and saved[mid.key]
 		self.zones[#self.zones + 1] = { key = mid.key, name = mid.name, zone = true, flagHome = true,
-			state = "zone", x = saved and saved.x, y = saved and saved.y }
+			state = "zone", x = saved and saved.x, y = saved and saved.y, learned = saved ~= nil }
+	end
+end
+
+-- Until the flag has been seen at home, the mid spot is the centre of the four
+-- bases: on Darkspear the flag sits between them (Skeide's match, 2026-12-15:
+-- standing at the flag was not counted as Mid before anything was learned).
+function Objectives:EstimateMid()
+	for _, rec in ipairs(self.zones or {}) do
+		if rec.flagHome and not rec.learned then
+			local sx, sy, n = 0, 0, 0
+			for i = 1, self.count or 0 do
+				local o = self.order[i]
+				if o and o.x then sx, sy, n = sx + o.x, sy + o.y, n + 1 end
+			end
+			if n >= 4 then rec.x, rec.y = sx / n, sy / n end
+		end
 	end
 end
 
@@ -208,8 +224,8 @@ end
 function Objectives:SetFlagHome(x, y)
 	for _, rec in ipairs(self.zones or {}) do
 		if rec.flagHome then
-			if rec.x and math.abs(rec.x - x) < 0.002 and math.abs(rec.y - y) < 0.002 then return end
-			rec.x, rec.y = x, y
+			if rec.learned and math.abs(rec.x - x) < 0.002 and math.abs(rec.y - y) < 0.002 then return end
+			rec.x, rec.y, rec.learned = x, y, true
 			if self.mapID then self:RememberCoords(self.mapID, rec) end
 			return
 		end
@@ -352,6 +368,7 @@ function Objectives:Refresh()
 	end
 	for i = n + 1, #self.markers do self.markers[i]:Hide() end
 	self.count = n
+	self:EstimateMid()
 	self:Restyle()
 	self:Reposition()
 	self:UpdateTimers()

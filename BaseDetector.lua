@@ -326,7 +326,8 @@ function Detector:Report()
 	for _, rec in ipairs(Objectives()) do
 		if rec.x then
 			local d = self.distances and self.distances[rec]
-			P(string.format("  %s [%s] at %.4f, %.4f%s, radius %d", rec.name, tostring(rec.key), rec.x, rec.y,
+			local name = rec.name .. (rec.flagHome and (rec.learned and " (where the flag rests)" or " (estimate: centre of the bases)") or "")
+			P(string.format("  %s [%s] at %.4f, %.4f%s, radius %d", name, tostring(rec.key), rec.x, rec.y,
 				d and string.format(", %.0f %s away", d, self.yardsKnown and "yd" or "units") or "", MapConfig.Radius(cfg, rec.key)))
 		else
 			P(string.format("  %s [%s] area, by subzone: %s", rec.name, tostring(rec.key),
