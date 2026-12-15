@@ -36,6 +36,10 @@ ns.MapConfig.Register({
 	instanceNames = { "Battle for the Darkspear Islands", "Darkspear Islands", "The Darkspear Islands" },
 	mapIDs = {},
 	radius = 40,
+	-- The flag's home in the middle as a callout spot: "[Mid] 2 INC" (Skeide,
+	-- 2026-12-15). The game gives no POI there, so the spot is where the flag was
+	-- seen resting at home, saved per map (objectiveCoords[mapID].mid).
+	flagMid = { key = "mid", name = "Mid" },
 	window = { width = 253, height = 349, zoom = 1.75 }, -- Skeide's layout, 1.0.1
 	-- Top: 1 2 3 4 5+ HELP, same as Arathi Basin (Skeide, 2026-12-04). Bottom: SAFE LOST.
 	-- No EFC/FC buttons: the flag line shows the carrier (Skeide, 2026-12-01).

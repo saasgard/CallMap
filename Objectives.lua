@@ -193,6 +193,27 @@ function Objectives:BuildZones()
 		self.zones[#self.zones + 1] = { key = z.key, name = z.name, zone = true, subzones = z.subzones,
 			empty = z.empty, faction = z.faction, state = "zone" }
 	end
+	-- Darkspear: the flag's home. Placed only once the flag has been seen there
+	-- (on this map, any match); until then it can still be picked by hand.
+	local mid = cfg and cfg.flagMid
+	if mid then
+		local saved = ns.db.objectiveCoords[self.mapID]
+		saved = saved and saved[mid.key]
+		self.zones[#self.zones + 1] = { key = mid.key, name = mid.name, zone = true, flagHome = true,
+			state = "zone", x = saved and saved.x, y = saved and saved.y }
+	end
+end
+
+-- The neutral flag was seen resting at home (Flags:WatchHome): place and save the mid spot.
+function Objectives:SetFlagHome(x, y)
+	for _, rec in ipairs(self.zones or {}) do
+		if rec.flagHome then
+			if rec.x and math.abs(rec.x - x) < 0.002 and math.abs(rec.y - y) < 0.002 then return end
+			rec.x, rec.y = x, y
+			if self.mapID then self:RememberCoords(self.mapID, rec) end
+			return
+		end
+	end
 end
 
 -- Name used in calls and the title. Warsong Gulch bases are said from your side:
@@ -475,6 +496,7 @@ local function MatchSeconds()
 	secs = ok and Util.Plain(secs) or nil
 	return (type(secs) == "number" and secs > 0) and secs or nil
 end
+Objectives.MatchSeconds = MatchSeconds
 
 local function MatchStamp()
 	local _, _, _, _, _, _, _, instanceID = GetInstanceInfo()

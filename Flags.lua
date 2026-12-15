@@ -63,6 +63,7 @@ function Flags:ResetState()
 	}
 	self.captures = { Alliance = 0, Horde = 0 }
 	self.neutral = { status = "unknown" } -- Darkspear Islands: one flag in the middle
+	self.home = { carried = false } -- WatchHome
 end
 
 function Flags:SetMap(mapID, cfg)
@@ -202,6 +203,7 @@ function Flags:Update()
 	self.positions = list
 	if show then self:LearnTextures() end
 	self:FillFromTokens()
+	if show and self.neutralMode then self:WatchHome(list) end
 	self:Reposition()
 	self:UpdateStrip()
 end
@@ -228,6 +230,46 @@ function Flags:FillFromTokens()
 	if s.fromToken and s.carrier == name then return end
 	local team = enemyUnit and (mine == "Alliance" and "Horde" or "Alliance") or mine
 	self.neutral = { status = "carried", carrier = name, team = team, since = GetTime(), fromToken = true }
+end
+
+-- Darkspear: where the flag rests at home becomes the "Mid" callout spot.
+-- The flag counts as at home when it shows with no carrier and either
+--   * nobody has carried it yet this match, early in the match (the start), or
+--   * it was gone with no carrier for 10 s first (back after a capture; a
+--     dropped flag shows at once where it fell), or
+--   * the announcements said it was returned or respawned.
+-- It stays "at home" until someone carries it or it moves.
+local HOME_GAP, HOME_EARLY, HOME_MOVE = 10, 90, 0.01
+
+function Flags:WatchHome(list)
+	local h = self.home
+	local now = GetTime()
+	local enemyUnit, friendUnit
+	if ns.Carriers then enemyUnit, friendUnit = ns.Carriers:ArenaUnits() end
+	local carried = enemyUnit ~= nil or friendUnit ~= nil or self.neutral.status == "carried"
+	if carried then
+		h.carried, h.goneSince, h.at = true, nil, nil
+		return
+	end
+	if #list == 0 then
+		h.goneSince = h.goneSince or now
+		h.at = nil
+		return
+	end
+	if #list ~= 1 then return end
+	local f = list[1]
+	if h.at and (math.abs(h.at.x - f.x) > HOME_MOVE or math.abs(h.at.y - f.y) > HOME_MOVE) then h.at = nil end
+	if not h.at then
+		local run = ns.Objectives.MatchSeconds()
+		local st = self.neutral.status
+		if (not h.carried and (not run or run < HOME_EARLY))
+			or (h.goneSince and now - h.goneSince >= HOME_GAP)
+			or st == "middle" or st == "respawn" then
+			h.at = { x = f.x, y = f.y }
+		end
+	end
+	h.goneSince = nil
+	if h.at then ns.Objectives:SetFlagHome(f.x, f.y) end
 end
 
 function Flags:Reposition()

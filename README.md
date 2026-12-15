@@ -1,4 +1,4 @@
-# CallMap 1.0.1
+# CallMap 1.0.2
 **Battleground Map and Quick Calls** (formerly BG QuickCall)
 
 ## Upgrading from BG QuickCall
@@ -107,7 +107,11 @@ from `Maps\`. Each one works differently:
   on the map, ownership learned as in Alterac Valley, and the middle flag drawn
   where the game reports it. The flag carrier line appears once the game's flag
   announcement wording has been recognised. Buttons: 1 2 3 4 5+ HELP, second
-  row SAFE LOST (no flag carrier buttons: the flag line already shows the carrier). Its map is remembered after your first match, which makes
+  row SAFE LOST (no flag carrier buttons: the flag line already shows the carrier).
+  The middle where the flag sits counts as a place too, so standing there the
+  buttons say "[Mid] 2 INC". CallMap learns that spot the first time it sees the
+  flag at home (at the start of a match, or when it comes back after a capture).
+  Before that you can pick "Mid" by hand from the title. Its map is remembered after your first match, which makes
   `/bgqc preview di` work.
 
 Each battleground keeps its own window size, zoom and view (Warsong Gulch and
