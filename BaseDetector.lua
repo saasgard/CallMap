@@ -107,6 +107,14 @@ function Detector:FromSubzone()
 		for _, rec in ipairs(list) do
 			if rec.empty then return rec end
 		end
+		-- Learned by picking a callout area by hand on blank ground (Darkspear Mid).
+		local cfg = MapConfig.Current()
+		local blank = cfg and ns.db.detection.aliases["blank:" .. cfg.id]
+		if blank then
+			for _, rec in ipairs(list) do
+				if rec.zone and rec.key == blank then return rec end
+			end
+		end
 		return false
 	end
 	local lower = text:lower()
@@ -263,8 +271,15 @@ function Detector:SetManual(rec)
 	if rec and self.manual == rec then rec = nil end -- clicking the same base again clears it
 	self.manual, self.manualFrom = rec, self.current
 	-- Learn the subzone name as an alias when the client's area name didn't match.
-	if rec and self.subzone and self.subzone ~= "" and rec.key and self:FromSubzone() ~= rec then
-		ns.db.detection.aliases[self.subzone:lower()] = rec.key
+	if rec and self.subzone and rec.key and self:FromSubzone() ~= rec then
+		if self.subzone ~= "" then
+			ns.db.detection.aliases[self.subzone:lower()] = rec.key
+		elseif rec.zone then
+			-- Blank ground counts only for callout areas (Darkspear Mid), and only
+			-- in this battleground: between bases a blank name means "no base".
+			local cfg = MapConfig.Current()
+			if cfg then ns.db.detection.aliases["blank:" .. cfg.id] = rec.key end
+		end
 	end
 	self:Apply()
 end
@@ -334,6 +349,7 @@ function Detector:Report()
 				table.concat(rec.subzones or {}, ", ") .. (rec.empty and " or blank" or "")))
 		end
 	end
+	if self.lastError then P("last detection error:", self.lastError) end
 	local rec, source = self:Shown()
 	P("at:", rec and (rec.name .. " via " .. source) or "none", "| source available:", tostring(self.available))
 end

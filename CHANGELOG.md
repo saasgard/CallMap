@@ -1,6 +1,6 @@
 # CallMap 1.0.2
 
-- Darkspear Islands: the middle where the flag sits is now a place for the buttons. Standing there they say "[Mid] 2 INC". Until CallMap has seen the flag at home, Mid is the centre between the four bases; after that it is exactly where the flag rests.
+- Darkspear Islands: the middle where the flag sits is now a place for the buttons. Standing there they say "[Mid] 2 INC". The game does not tell addons where you stand in Darkspear, only the name of the area, so CallMap has to learn what the middle is called: stand at the flag once, click the place in the title and pick "Mid". From then on it finds Mid by itself.
 
 # CallMap 1.0.1
 
