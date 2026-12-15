@@ -109,9 +109,8 @@ from `Maps\`. Each one works differently:
   announcement wording has been recognised. Buttons: 1 2 3 4 5+ HELP, second
   row SAFE LOST (no flag carrier buttons: the flag line already shows the carrier).
   The middle where the flag sits counts as a place too, so standing there the
-  buttons say "[Mid] 2 INC". Stand at the flag once, click the place in the title
-  and pick "Mid": CallMap learns what the game calls that area and finds it by
-  itself from then on. Its map is remembered after your first match, which makes
+  buttons say "[Mid] 2 INC". The game only tells addons the name of the area you
+  are in, and the middle has none, so ground without a name counts as Mid. Its map is remembered after your first match, which makes
   `/bgqc preview di` work.
 
 Each battleground keeps its own window size, zoom and view (Warsong Gulch and

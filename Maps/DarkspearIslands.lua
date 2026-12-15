@@ -39,7 +39,10 @@ ns.MapConfig.Register({
 	-- The flag's home in the middle as a callout spot: "[Mid] 2 INC" (Skeide,
 	-- 2026-12-15). The game gives no POI there, so the spot is where the flag was
 	-- seen resting at home, saved per map (objectiveCoords[mapID].mid).
-	flagMid = { key = "mid", name = "Mid" },
+	-- Addons get no position in Darkspear, only the area name, and the middle has
+	-- none (the minimap shows "Darkspear Islands" there, Skeide 2026-12-15), so
+	-- unnamed ground counts as Mid (empty = true).
+	flagMid = { key = "mid", name = "Mid", empty = true },
 	window = { width = 253, height = 349, zoom = 1.75 }, -- Skeide's layout, 1.0.1
 	-- Top: 1 2 3 4 5+ HELP, same as Arathi Basin (Skeide, 2026-12-04). Bottom: SAFE LOST.
 	-- No EFC/FC buttons: the flag line shows the carrier (Skeide, 2026-12-01).

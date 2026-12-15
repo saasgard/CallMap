@@ -22,7 +22,7 @@ ns.MapConfig = MapConfig
 	anyPOI        true: every POI the client reports is an objective (keyed by its name)
 	zones         list of { key, name, subzones = {...}, empty = true? }: callout areas
 	              with no map icon (WSG). empty = used when the subzone text is blank.
-	flagMid       { key, name, radius? }: a callout spot where the neutral flag sits at
+	flagMid       { key, name, empty? }: a callout spot where the neutral flag sits at
 	              home (Darkspear). Its position is learned from the flag (Flags.lua).
 	textureStates { [textureIndex] = { state, faction } } fixed icon table (AB only)
 	calls         call ids shown on the bar for this battleground (see Config.CALLS)

@@ -199,7 +199,7 @@ function Objectives:BuildZones()
 	if mid then
 		local saved = ns.db.objectiveCoords[self.mapID]
 		saved = saved and saved[mid.key]
-		self.zones[#self.zones + 1] = { key = mid.key, name = mid.name, zone = true, flagHome = true,
+		self.zones[#self.zones + 1] = { key = mid.key, name = mid.name, zone = true, flagHome = true, empty = mid.empty,
 			state = "zone", x = saved and saved.x, y = saved and saved.y, learned = saved ~= nil }
 	end
 end

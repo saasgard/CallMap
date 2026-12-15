@@ -100,6 +100,10 @@ function Detector:FromSubzone()
 	self.subzone = text
 	local list = Objectives()
 	if type(text) ~= "string" then return nil end
+	-- The battleground's own name (what the minimap shows on unnamed ground) is
+	-- the same as no subzone: Darkspear's middle says "Darkspear Islands".
+	local zoneName = Util.Plain(GetRealZoneText())
+	if text ~= "" and type(zoneName) == "string" and text:lower() == zoneName:lower() then text = "" end
 	if text == "" then
 		-- Blank subzone: only meaningful where the config says so (Warsong Gulch middle).
 		-- Elsewhere the ground between bases often has no name: not at a base. (It
