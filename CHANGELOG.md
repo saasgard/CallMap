@@ -1,6 +1,6 @@
 # CallMap 1.0.2
 
-- Darkspear Islands: the middle where the flag sits is now a place for the buttons. Standing there they say "[Mid] 2 INC". CallMap learns the spot the first time it sees the flag at home, at the start of a match or when it comes back after a capture. Until then you can pick "Mid" by hand from the title.
+- Darkspear Islands: the middle where the flag sits is now a place for the buttons. Standing there they say "[Mid] 2 INC". Until CallMap has seen the flag at home, Mid is the centre between the four bases; after that it is exactly where the flag rests.
 
 # CallMap 1.0.1
 

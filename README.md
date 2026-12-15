@@ -109,9 +109,8 @@ from `Maps\`. Each one works differently:
   announcement wording has been recognised. Buttons: 1 2 3 4 5+ HELP, second
   row SAFE LOST (no flag carrier buttons: the flag line already shows the carrier).
   The middle where the flag sits counts as a place too, so standing there the
-  buttons say "[Mid] 2 INC". CallMap learns that spot the first time it sees the
-  flag at home (at the start of a match, or when it comes back after a capture).
-  Before that you can pick "Mid" by hand from the title. Its map is remembered after your first match, which makes
+  buttons say "[Mid] 2 INC". Until CallMap has seen the flag at home, Mid is the
+  centre between the four bases; after that it is exactly where the flag rests. Its map is remembered after your first match, which makes
   `/bgqc preview di` work.
 
 Each battleground keeps its own window size, zoom and view (Warsong Gulch and
