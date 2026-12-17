@@ -48,7 +48,9 @@ function Core:Evaluate()
 	local inBG = MapData.InBattleground()
 	if inBG then
 		self.preview = false
-		local wanted = MapData.InSupported() or not ns.db.behaviour.supportedOnly
+		local beh = ns.db.behaviour
+		local here = ns.MapConfig.InstanceConfig()
+		local wanted = (here ~= nil or not beh.supportedOnly) and not (here and beh.skipMaps[here.id])
 		if not self.inBG then
 			-- Just entered: forget a "closed by hand" from the previous match.
 			self.inBG, self.closedThisMatch = true, false

@@ -164,6 +164,7 @@ Config.DEFAULTS = {
 		autoShow = true,     -- open when entering a battleground
 		hideOutside = true,  -- close when leaving, and stay closed outside battlegrounds
 		supportedOnly = true, -- auto-show only in AB, WSG, AV and Darkspear Islands (generic map elsewhere via /bgqc show)
+		skipMaps = {},       -- [configID] = true: don't open the map in that battleground (Skeide, 2026-12-17)
 	},
 }
 

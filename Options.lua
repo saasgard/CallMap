@@ -190,6 +190,14 @@ local function BuildGeneral(cat)
 		end), "Off: the window starts in the default place each session.")
 	Checkbox(cat, "behaviour", "autoShow", "Open the map in battlegrounds")
 	Checkbox(cat, "behaviour", "supportedOnly", "Only in supported battlegrounds", "Arathi Basin, Warsong Gulch, Alterac Valley and Darkspear Islands. Elsewhere /bgqc show opens a plain map.")
+	-- One box per battleground: untick to keep the map closed there.
+	for _, cfg in ipairs(ns.MapConfig.list) do
+		local id = cfg.id
+		Settings.CreateCheckbox(cat, Proxy(cat, Settings.VarType.Boolean, "Open in " .. cfg.title, true,
+			function() return not ns.db.behaviour.skipMaps[id] end,
+			function(v) ns.db.behaviour.skipMaps[id] = (not v) or nil end),
+			"Off: the map stays closed in " .. cfg.title .. ". /bgqc show still opens it.")
+	end
 	Checkbox(cat, "behaviour", "hideOutside", "Hide outside battlegrounds", "Closes the map when you leave. /bgqc show still opens it anywhere.")
 	Slider(cat, "window", "alpha", "Window transparency", 0.2, 1, 0.05)
 	Checkbox(cat, "window", "queueTimer", "Join popup timer", "When a battleground queue pops: \"Enter in 0:32\" under the popup, the time the game gives you to enter.")
