@@ -1,3 +1,7 @@
+# CallMap 1.0.2
+
+- New options "Open in Arathi Basin", "Open in Warsong Gulch", "Open in Alterac Valley" and "Open in Darkspear Islands" (General). Untick one and the map stays closed in that battleground. `/bgqc show` still opens it there when you want it.
+
 # CallMap 1.0.1
 
 - New default window sizes and zoom for each battleground, from a layout that worked well in matches. Sizes you already set are kept.

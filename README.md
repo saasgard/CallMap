@@ -1,4 +1,4 @@
-# CallMap 1.0.1
+# CallMap 1.0.2
 **Battleground Map and Quick Calls** (formerly BG QuickCall)
 
 ## Upgrading from BG QuickCall
@@ -146,8 +146,8 @@ defaults out of the box.
   button size and spacing, keyboard shortcuts (Set keys).
 - **Communication**: channel, message format (must contain `{call}`), cooldown,
   sounds (sent / blocked / teammate INC), last callout display.
-- **General**: move window, lock, remember position, open in BGs, hide outside
-  BGs, window transparency, text size, base detection radius and delay, reset all.
+- **General**: move window, lock, remember position, open in BGs, open in each
+  battleground (untick one to keep the map closed there), hide outside BGs, window transparency, text size, base detection radius and delay, reset all.
 
 Key bindings: **Esc > Options > Keybindings > CallMap**
 (`/bgqc keys` lists the current ones).
