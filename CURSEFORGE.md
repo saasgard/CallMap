@@ -39,6 +39,8 @@ It supports Arathi Basin, Warsong Gulch, Alterac Valley and Battle for the Darks
 
 Install it, enable it on the character screen, and join a battleground. The map opens on its own. To look at it outside a battleground, type `/callmap preview` (or `preview wsg`, `preview av`, `preview di`).
 
+Don't want the map in every battleground? Untick the ones you don't play with it under Esc > Options > AddOns > CallMap > Battlegrounds. `/callmap show` still opens it there when you need it.
+
 Settings are under Esc > Options > AddOns > CallMap, or `/callmap options`. Key bindings are under Esc > Options > Keybindings > CallMap. `/callmap help` lists the slash commands.
 
 If you find a bug or have an idea, leave a comment.
