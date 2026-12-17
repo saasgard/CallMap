@@ -182,7 +182,7 @@ end
 -- Slash commands ----------------------------------------------------------------
 
 local HELP = {
-	"/bgqc options [map | teammates | buttons | communication | general] - settings",
+	"/bgqc options [battlegrounds | map | teammates | buttons | communication | general] - settings",
 	"/bgqc keys - show keyboard shortcuts | /bgqc resetall - reset every setting",
 	"/bgqc show | hide - open or close the map",
 	"/bgqc lock | unlock - lock window position and size",
@@ -310,7 +310,7 @@ local function Slash(msg)
 	elseif (cmd == "dead" or cmd == "offline") and Config.STATUS_LOOKS[a or ""] then
 		db.markers[cmd] = a; Refresh()
 	elseif cmd == "options" or cmd == "config" then
-		local page = ({ map = "Map", teammates = "Teammates", buttons = "Buttons", communication = "Communication", general = "General" })[a or ""]
+		local page = ({ battlegrounds = "Battlegrounds", bgs = "Battlegrounds", map = "Map", teammates = "Teammates", buttons = "Buttons", communication = "Communication", general = "General" })[a or ""]
 		if not (ns.Options and ns.Options:Open(page)) then Util.Print("settings panel unavailable; use /bgqc help") end
 	elseif cmd == "keys" then
 		for _, call in ipairs(Config.CALLS) do Util.Print(ns.Callouts.SayOf(call) .. ":", ns.Options.KeysFor(call.id)) end

@@ -138,6 +138,8 @@ Open with **Esc > Options > AddOns > CallMap**, or type `/bgqc options`.
 Everything is saved in the `BGQuickCallDB` saved variable and works with the
 defaults out of the box.
 
+- **Battlegrounds**: open the map in battlegrounds, one box per battleground
+  (untick one to keep the map closed there), hide outside battlegrounds.
 - **Map**: size (scale), zoom, map transparency, base names, base ownership
   colours, contested ring and timer, your own marker (small facing arrow, or a dot with a gold centre), teammates.
 - **Teammates**: class dots / class icons / portraits, names always / on
@@ -146,8 +148,7 @@ defaults out of the box.
   button size and spacing, keyboard shortcuts (Set keys).
 - **Communication**: channel, message format (must contain `{call}`), cooldown,
   sounds (sent / blocked / teammate INC), last callout display.
-- **General**: move window, lock, remember position, open in BGs, open in each
-  battleground (untick one to keep the map closed there), hide outside BGs, window transparency, text size, base detection radius and delay, reset all.
+- **General**: move window, lock, remember position, window transparency, text size, base detection radius and delay, reset all.
 
 Key bindings: **Esc > Options > Keybindings > CallMap**
 (`/bgqc keys` lists the current ones).

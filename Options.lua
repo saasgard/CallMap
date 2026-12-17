@@ -167,6 +167,23 @@ local function BuildCommunication(cat)
 	Slider(cat, "callouts", "lastSeconds", "Show it for (s)", 10, 600, 10)
 end
 
+-- Where the map opens: its own page so it is easy to find (Skeide, 2026-12-17).
+local function BuildBattlegrounds(cat)
+	Checkbox(cat, "behaviour", "autoShow", "Open the map in battlegrounds", "Off: it never opens by itself. /bgqc show still opens it.")
+	Header(cat, "Battlegrounds")
+	-- One box per battleground: untick to keep the map closed there.
+	for _, cfg in ipairs(ns.MapConfig.list) do
+		local id = cfg.id
+		Settings.CreateCheckbox(cat, Proxy(cat, Settings.VarType.Boolean, cfg.title, true,
+			function() return not ns.db.behaviour.skipMaps[id] end,
+			function(v) ns.db.behaviour.skipMaps[id] = (not v) or nil end),
+			"Off: the map stays closed in " .. cfg.title .. ". /bgqc show still opens it.")
+	end
+	Checkbox(cat, "behaviour", "supportedOnly", "Only these battlegrounds", "Off: other battlegrounds get a plain map too.")
+	Header(cat, "Outside")
+	Checkbox(cat, "behaviour", "hideOutside", "Hide outside battlegrounds", "Closes the map when you leave. /bgqc show still opens it anywhere.")
+end
+
 local function BuildGeneral(cat)
 	Button(cat, "Move window", "Move", function() ns.MapFrame:StartMoveHint() end, "Opens and unlocks the map; drag its title bar.")
 	Checkbox(cat, "window", "locked", "Lock window", "No moving or resizing.")
@@ -188,17 +205,6 @@ local function BuildGeneral(cat)
 				end
 			end
 		end), "Off: the window starts in the default place each session.")
-	Checkbox(cat, "behaviour", "autoShow", "Open the map in battlegrounds")
-	Checkbox(cat, "behaviour", "supportedOnly", "Only in supported battlegrounds", "Arathi Basin, Warsong Gulch, Alterac Valley and Darkspear Islands. Elsewhere /bgqc show opens a plain map.")
-	-- One box per battleground: untick to keep the map closed there.
-	for _, cfg in ipairs(ns.MapConfig.list) do
-		local id = cfg.id
-		Settings.CreateCheckbox(cat, Proxy(cat, Settings.VarType.Boolean, "Open in " .. cfg.title, true,
-			function() return not ns.db.behaviour.skipMaps[id] end,
-			function(v) ns.db.behaviour.skipMaps[id] = (not v) or nil end),
-			"Off: the map stays closed in " .. cfg.title .. ". /bgqc show still opens it.")
-	end
-	Checkbox(cat, "behaviour", "hideOutside", "Hide outside battlegrounds", "Closes the map when you leave. /bgqc show still opens it anywhere.")
 	Slider(cat, "window", "alpha", "Window transparency", 0.2, 1, 0.05)
 	Checkbox(cat, "window", "queueTimer", "Join popup timer", "When a battleground queue pops: \"Enter in 0:32\" under the popup, the time the game gives you to enter.")
 	Checkbox(cat, "window", "estimate", "Estimated winner", "Arathi Basin and Darkspear Islands: \"Win ~3:40\" or \"Loss ~3:40\" in the title, from the score display and how fast each team is gaining.")
@@ -223,7 +229,7 @@ function Options:Build()
 		end)
 	end
 	local pages = {
-		{ "Map", BuildMap }, { "Teammates", BuildTeammates }, { "Buttons", BuildButtons },
+		{ "Battlegrounds", BuildBattlegrounds }, { "Map", BuildMap }, { "Teammates", BuildTeammates }, { "Buttons", BuildButtons },
 		{ "Communication", BuildCommunication }, { "General", BuildGeneral },
 	}
 	self.pages = {}
