@@ -163,7 +163,6 @@ Config.DEFAULTS = {
 	behaviour = {
 		autoShow = true,     -- open when entering a battleground
 		hideOutside = true,  -- close when leaving, and stay closed outside battlegrounds
-		supportedOnly = true, -- auto-show only in AB, WSG, AV and Darkspear Islands (generic map elsewhere via /bgqc show)
 		skipMaps = {},       -- [configID] = true: don't open the map in that battleground (Skeide, 2026-12-17)
 	},
 }
@@ -195,12 +194,11 @@ function Config.Init()
 			end
 		end
 	end
-	-- 0.5.x "only in Arathi Basin" became "only in supported battlegrounds".
+	-- The map opens by itself only in battlegrounds CallMap has a config for; the
+	-- old switches for that are gone (Skeide, 2026-12-17: new battlegrounds come
+	-- with an update).
 	local beh = CallMapDB.behaviour
-	if type(beh) == "table" and beh.arathiOnly ~= nil then
-		if beh.supportedOnly == nil then beh.supportedOnly = beh.arathiOnly end
-		beh.arathiOnly = nil
-	end
+	if type(beh) == "table" then beh.arathiOnly, beh.supportedOnly = nil, nil end
 	-- 0.6.15: your marker is a small arrow again (Skeide: the dot was hard to spot,
 	-- the old 22 px arrow covered teammates).
 	local mk = CallMapDB.markers

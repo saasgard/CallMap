@@ -50,7 +50,7 @@ function Core:Evaluate()
 		self.preview = false
 		local beh = ns.db.behaviour
 		local here = ns.MapConfig.InstanceConfig()
-		local wanted = (here ~= nil or not beh.supportedOnly) and not (here and beh.skipMaps[here.id])
+		local wanted = here ~= nil and not beh.skipMaps[here.id]
 		if not self.inBG then
 			-- Just entered: forget a "closed by hand" from the previous match.
 			self.inBG, self.closedThisMatch = true, false
@@ -202,7 +202,6 @@ local HELP = {
 	"/bgqc labels on | off - base names",
 	"/bgqc basesize <16-48> - base marker size",
 	"/bgqc timer <seconds> - capture time used when the client gives none",
-	"/bgqc supportedonly on | off - auto-open only in AB, WSG, AV and Darkspear Islands",
 	"/bgqc flags on | off - Warsong Gulch flags on the map | /bgqc carriers on | off - flag carrier line",
 	"/bgqc auto on | off - open/close automatically",
 	"/bgqc alpha <0.2-1> - window opacity",
@@ -353,8 +352,6 @@ local function Slash(msg)
 		db.objectives.size = Util.Clamp(tonumber(a), 16, 48); Refresh()
 	elseif cmd == "timer" and tonumber(a) then
 		db.objectives.contestedSeconds = Util.Clamp(tonumber(a), 5, 300)
-	elseif (cmd == "supportedonly" or cmd == "arathionly") and OnOff(a) ~= nil then
-		db.behaviour.supportedOnly = OnOff(a); Core:Evaluate()
 	elseif cmd == "flags" and OnOff(a) ~= nil then
 		db.objectives.flags = OnOff(a); Refresh()
 	elseif cmd == "carriers" and OnOff(a) ~= nil then

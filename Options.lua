@@ -179,7 +179,6 @@ local function BuildBattlegrounds(cat)
 			function(v) ns.db.behaviour.skipMaps[id] = (not v) or nil end),
 			"Off: the map stays closed in " .. cfg.title .. ". /bgqc show still opens it.")
 	end
-	Checkbox(cat, "behaviour", "supportedOnly", "Only these battlegrounds", "Off: other battlegrounds get a plain map too.")
 	Header(cat, "Outside")
 	Checkbox(cat, "behaviour", "hideOutside", "Hide outside battlegrounds", "Closes the map when you leave. /bgqc show still opens it anywhere.")
 end

@@ -1,6 +1,6 @@
 # CallMap 1.0.2
 
-- New settings page **Battlegrounds** with a box for each battleground. Untick one and the map stays closed there. `/bgqc show` still opens it when you want it. "Open the map in battlegrounds" and "Hide outside battlegrounds" moved to this page too.
+- New settings page **Battlegrounds** with a box for each battleground. Untick one and the map stays closed there. `/bgqc show` still opens it when you want it. "Open the map in battlegrounds" and "Hide outside battlegrounds" moved to this page too. The "Only in supported battlegrounds" option is gone: the map opens by itself only in the battlegrounds CallMap knows, and new ones will come with an update.
 
 # CallMap 1.0.1
 
