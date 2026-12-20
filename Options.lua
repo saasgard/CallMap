@@ -1,79 +1,61 @@
 -- CallMap: settings (Esc > Options > AddOns > CallMap, or /bgqc options).
 --
--- Pages: Map, Teammates, Buttons, Communication, General (subcategories under
--- "CallMap"). Built on Blizzard's Settings API as found in the Forever
--- 1.60.1 UI source: RegisterVerticalLayoutCategory/Subcategory,
--- RegisterProxySetting, CreateCheckbox/Slider/Dropdown, and
--- CreateSettingsButtonInitializer / CreateSettingsListSectionHeaderInitializer
--- added through SettingsPanel:GetLayout(category).
+-- Pages: Battlegrounds, Map, Teammates, Buttons, Communication, General
+-- (subcategories under "CallMap"). Each page is our own frame with our own
+-- controls (OptionsWidgets.lua), registered as a canvas. Never use the game's
+-- Settings controls (RegisterProxySetting, CreateCheckbox, CreateDropdown ...):
+-- they taint the game's own settings, see the top of OptionsWidgets.lua.
 -- Every control reads and writes CallMapDB (SavedVariables), and every change
 -- goes through Core.ApplyAll so it takes effect immediately.
--- Free text (button labels, message format) is edited in a small window of our
--- own, because the Settings list has no text box control.
+-- Free text (button labels, message format) is edited in a small window.
 local _, ns = ...
 local Util, Config = ns.Util, ns.Config
 
 local Options = {}
 ns.Options = Options
 
-local function Apply()
-	if ns.Core and ns.Core.ApplyAll then ns.Core.ApplyAll() end
-end
-
-local function Choices(map, order, labelKey)
-	return function()
-		local c = Settings.CreateControlTextContainer()
-		for _, key in ipairs(order) do
-			local v = map[key]
-			c:Add(key, type(v) == "table" and v[labelKey or "label"] or v)
-		end
-		return c:GetData()
-	end
-end
-
-local counter = 0
--- Proxy setting with custom get/set.
-local function Proxy(cat, varType, label, default, get, set)
-	counter = counter + 1
-	return Settings.RegisterProxySetting(cat, "BGQC_SETTING_" .. counter, varType, label, default, get, function(v)
+-- Saves through set, then applies every setting to the live window.
+local function Applying(set)
+	return function(v)
 		set(v)
-		Apply()
-	end)
-end
-
--- Proxy setting bound to ns.db[group][key].
-local function Bind(cat, group, key, varType, label)
-	return Proxy(cat, varType, label, Config.DEFAULTS[group][key],
-		function() return ns.db[group][key] end,
-		function(v) ns.db[group][key] = v end)
-end
-
-local function Checkbox(cat, group, key, label, tip)
-	Settings.CreateCheckbox(cat, Bind(cat, group, key, Settings.VarType.Boolean, label), tip)
-end
-
-local function SliderOpts(lo, hi, step)
-	local opts = Settings.CreateSliderOptions(lo, hi, step)
-	if MinimalSliderWithSteppersMixin and opts.SetLabelFormatter then
-		opts:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right)
+		if ns.Core and ns.Core.ApplyAll then ns.Core.ApplyAll() end
 	end
-	return opts
 end
 
-local function Slider(cat, group, key, label, lo, hi, step, tip)
-	Settings.CreateSlider(cat, Bind(cat, group, key, Settings.VarType.Number, label), SliderOpts(lo, hi, step), tip)
+local function Choices(map, order)
+	local list = {}
+	for i, key in ipairs(order) do
+		local v = map[key]
+		list[i] = { value = key, text = type(v) == "table" and v.label or v }
+	end
+	return list
 end
 
-local function Dropdown(cat, group, key, label, map, order, tip)
-	Settings.CreateDropdown(cat, Bind(cat, group, key, Settings.VarType.String, label), Choices(map, order), tip)
+-- get and set for ns.db[group][key].
+local function Bind(group, key)
+	return function() return ns.db[group][key] end,
+		Applying(function(v) ns.db[group][key] = v end)
 end
 
-local function Header(cat, text)
-	SettingsPanel:GetLayout(cat):AddInitializer(CreateSettingsListSectionHeaderInitializer(text))
+local function Checkbox(page, group, key, label, tip)
+	local get, set = Bind(group, key)
+	page:Checkbox(label, get, set, tip)
 end
 
-local function Button(cat, label, buttonText, onClick, tip)
-	SettingsPanel:GetLayout(cat):AddInitializer(CreateSettingsButtonInitializer(label, buttonText, onClick, tip, true))
+local function Slider(page, group, key, label, lo, hi, step, tip)
+	local get, set = Bind(group, key)
+	page:Slider(label, lo, hi, step, get, set, tip)
+end
+
+local function Dropdown(page, group, key, label, map, order, tip)
+	local get, set = Bind(group, key)
+	page:Dropdown(label, Choices(map, order), get, set, tip)
+end
+
+local function Header(page, text) page:Header(text) end
+
+local function Button(page, label, buttonText, onClick, tip)
+	page:Button(label, buttonText, onClick, tip)
 end
 
 -- Pages -----------------------------------------------------------------------------------
@@ -140,18 +122,17 @@ local function BuildButtons(cat)
 		"Change the text on each button. The label is also the call in the message.")
 	Button(cat, "Keyboard shortcuts", "Set keys", function() Options:OpenKeybindings() end,
 		"Opens Keybindings > CallMap. A key press works like clicking the button.")
-	for i, call in ipairs(Config.CALLS) do
+	for _, call in ipairs(Config.CALLS) do
 		local id = call.id
 		Header(cat, Config.SayDefault(call) .. (call.note and " (flag battlegrounds)" or ""))
 		local function Cfg() return ns.db.callouts.buttons[id] end
-		Settings.CreateCheckbox(cat, Proxy(cat, Settings.VarType.Boolean, "Show " .. Config.SayDefault(call), true,
-			function() return Cfg().enabled end, function(v) Cfg().enabled = v end))
-		Settings.CreateDropdown(cat, Proxy(cat, Settings.VarType.String, "Position", tostring(i),
-			function() return tostring(Cfg().order) end, function(v) SetOrder(id, tonumber(v)) end),
-			Choices(POSITIONS, POSITION_ORDER), "1 = leftmost. Picking a taken position swaps the two buttons.")
-		Settings.CreateDropdown(cat, Proxy(cat, Settings.VarType.String, "Colour", Config.DefaultColor(call),
-			function() return Cfg().color end, function(v) Cfg().color = v end),
-			Choices(Config.BUTTON_COLORS, Config.BUTTON_COLOR_ORDER))
+		cat:Checkbox("Show " .. Config.SayDefault(call),
+			function() return Cfg().enabled end, Applying(function(v) Cfg().enabled = v end))
+		cat:Dropdown("Position", Choices(POSITIONS, POSITION_ORDER),
+			function() return tostring(Cfg().order) end, Applying(function(v) SetOrder(id, tonumber(v)) end),
+			"1 = leftmost. Picking a taken position swaps the two buttons.")
+		cat:Dropdown("Colour", Choices(Config.BUTTON_COLORS, Config.BUTTON_COLOR_ORDER),
+			function() return Cfg().color end, Applying(function(v) Cfg().color = v end))
 	end
 end
 
@@ -174,9 +155,9 @@ local function BuildBattlegrounds(cat)
 	-- One box per battleground: untick to keep the map closed there.
 	for _, cfg in ipairs(ns.MapConfig.list) do
 		local id = cfg.id
-		Settings.CreateCheckbox(cat, Proxy(cat, Settings.VarType.Boolean, cfg.title, true,
+		cat:Checkbox(cfg.title,
 			function() return not ns.db.behaviour.skipMaps[id] end,
-			function(v) ns.db.behaviour.skipMaps[id] = (not v) or nil end),
+			Applying(function(v) ns.db.behaviour.skipMaps[id] = (not v) or nil end),
 			"Off: the map stays closed in " .. cfg.title .. ". /bgqc show still opens it.")
 	end
 	Header(cat, "Outside")
@@ -186,12 +167,10 @@ end
 local function BuildGeneral(cat)
 	Button(cat, "Move window", "Move", function() ns.MapFrame:StartMoveHint() end, "Opens and unlocks the map; drag its title bar.")
 	Checkbox(cat, "window", "locked", "Lock window", "No moving or resizing.")
-	Settings.CreateCheckbox(cat, Proxy(cat, Settings.VarType.Boolean, "Remember window position", true,
+	cat:Checkbox("Remember window position",
 		function() return ns.db.window.rememberPosition end,
-		function(v)
-			-- Only switching it OFF forgets the spot. The settings panel can call this
-			-- with "on" by itself (opening, closing, defaults), which used to wipe the
-			-- saved position whenever the window had not been dragged that session.
+		Applying(function(v)
+			-- Only switching it OFF forgets the spot.
 			ns.db.window.rememberPosition = v
 			local w = ns.db.window
 			if not v then
@@ -218,25 +197,34 @@ end
 
 -- Registration ----------------------------------------------------------------------------
 
-function Options:Build()
-	local root = Settings.RegisterVerticalLayoutCategory("CallMap")
-	Button(root, "Map window", "Show / hide", function() ns.MapFrame:SetShown(not ns.MapFrame:IsShown(), true) end)
+local function BuildRoot(page)
+	Button(page, "Map window", "Show / hide", function() ns.MapFrame:SetShown(not ns.MapFrame:IsShown(), true) end)
 	for _, cfg in ipairs(ns.MapConfig.list) do
 		local short = cfg.short
-		Button(root, "Preview outside a battleground", cfg.title, function()
+		Button(page, "Preview outside a battleground", cfg.title, function()
 			if SlashCmdList.BGQUICKCALL then SlashCmdList.BGQUICKCALL("preview " .. short) end
 		end)
 	end
-	local pages = {
+end
+
+local function PageError(title, err)
+	Options.error = (Options.error or "") .. title .. ": " .. tostring(err) .. "\n"
+	Util.Print("settings page error:", title, tostring(err))
+end
+
+function Options:Build()
+	local New = ns.OptionsWidgets.NewPage
+	local rootPage = New("CallMap", BuildRoot, PageError)
+	self.allPages = { rootPage }
+	local root = Settings.RegisterCanvasLayoutCategory(rootPage.frame, "CallMap")
+	self.pages = {}
+	for _, p in ipairs({
 		{ "Battlegrounds", BuildBattlegrounds }, { "Map", BuildMap }, { "Teammates", BuildTeammates }, { "Buttons", BuildButtons },
 		{ "Communication", BuildCommunication }, { "General", BuildGeneral },
-	}
-	self.pages = {}
-	for _, p in ipairs(pages) do
-		local sub = Settings.RegisterVerticalLayoutSubcategory(root, p[1])
-		local ok, err = pcall(p[2], sub)
-		if not ok then self.pageErrors = (self.pageErrors or "") .. p[1] .. ": " .. tostring(err) .. "\n" end
-		self.pages[p[1]] = sub
+	}) do
+		local page = New(p[1], p[2], PageError)
+		self.allPages[#self.allPages + 1] = page
+		self.pages[p[1]] = Settings.RegisterCanvasLayoutSubcategory(root, page.frame, p[1])
 	end
 	Settings.RegisterAddOnCategory(root)
 	self.category = root
@@ -251,16 +239,19 @@ function Options:Build()
 end
 
 function Options:Register()
-	if not (Settings and Settings.RegisterVerticalLayoutCategory and Settings.RegisterProxySetting and SettingsPanel) then
+	if not (Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterCanvasLayoutSubcategory and Settings.RegisterAddOnCategory) then
 		self.error = "Settings API missing"
 		return
 	end
 	local ok, err = pcall(self.Build, self)
-	if not ok then
-		self.error = tostring(err)
-		self.category = self.category -- keep whatever got registered
+	if not ok then self.error = tostring(err) end
+end
+
+-- After a slash command or a reset: the open page shows the new values.
+function Options:Refresh()
+	for _, page in ipairs(self.allPages or {}) do
+		if page.frame:IsVisible() then page:Refresh() end
 	end
-	if self.pageErrors then self.error = (self.error or "") .. self.pageErrors end
 end
 
 local function CategoryID(cat)
@@ -393,5 +384,5 @@ function Options:SaveTexts()
 	end
 	local fmt = (f.format:GetText() or ""):gsub("[|\r\n]", "")
 	if fmt:find("{call}", 1, true) then ns.db.callouts.format = fmt end
-	Apply()
+	ns.Core.ApplyAll()
 end

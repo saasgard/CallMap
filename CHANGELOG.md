@@ -1,3 +1,8 @@
+# CallMap 1.0.3
+
+- Fixed a Lua error from the game's health and mana bars ("attempt to compare a secret number value, execution tainted by 'CallMap'"). It came when you changed Status Text in the game's options after looking at CallMap's settings. CallMap's settings pages now use their own controls, so they look a little different. The settings are the same and yours are kept.
+- The search box in the game's options no longer finds single CallMap settings.
+
 # CallMap 1.0.2
 
 - New settings page **Battlegrounds** with a box for each battleground. Untick one and the map stays closed there. `/bgqc show` still opens it when you want it. "Open the map in battlegrounds" and "Hide outside battlegrounds" moved to this page too. The "Only in supported battlegrounds" option is gone: the map opens by itself only in the battlegrounds CallMap knows, and new ones will come with an update.

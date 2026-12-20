@@ -1,6 +1,6 @@
 # CallMap (formerly BG QuickCall)
 
-Battleground map and one-click callouts for WoW Forever 1.60.1 (Interface 16001). Version 1.0.2.
+Battleground map and one-click callouts for WoW Forever 1.60.1 (Interface 16001). Version 1.0.3.
 Arathi Basin, Warsong Gulch, Alterac Valley and Battle for the Darkspear Islands.
 
 Also read the global skill `wow-forever-addons` (`~\.claude\skills\wow-forever-addons`) before changing code. It holds the client facts shared by all of Skeide's addons. This file holds what is specific to CallMap.
@@ -97,6 +97,7 @@ Status: **tested** = Skeide confirmed in game; otherwise from code, Capping or B
 - 0.8.1: `CallMap.tga` icon in `## IconTexture`; migration copy only.
 - 0.8.2: keybinding help says Keybindings > CallMap. Rewrote the parts that were near-verbatim from BattlegroundMapForever (carrier health, arena units, macros, MatchSeconds, ResText).
 - Dropped 2026-12-15: a Darkspear "Mid" callout spot at the flag (Skeide scrapped it). Learned on the way: **in DI the player position is not readable** (`lastProbe.player = "nil"`, all teammates missing; the arrow comes from the map engine), so DI base detection is by subzone only. The middle has no subzone: the minimap shows "Darkspear Islands" there. The game reports a POI named "Darkspear Flag" near the centre (0.511, 0.524 on map 2524).
+- 1.0.3 (untested in game, 2026-12-20): settings pages are own frames with own controls (`OptionsWidgets.lua`, canvas categories), built the first time they are shown. Skeide got "secret number value (execution tainted by 'CallMap')" from TextStatusBar when changing Status Text: the game's settings list reuses its row frames, and rows that had shown CallMap's proxy settings stayed tainted. **Never go back to `Settings.RegisterProxySetting` / `CreateCheckbox` / `CreateDropdown` / vertical layouts.**
 - 1.0.2 (untested in game): settings page "Battlegrounds" (first page, Skeide wanted it easy to find, 2026-12-17) with one box per battleground plus autoShow and hideOutside moved from General; `supportedOnly` and `/bgqc supportedonly` removed (always only configured BGs; new BGs come with an update, Skeide); `/bgqc options battlegrounds`. `behaviour.skipMaps[configID] = true` keeps the map from auto-opening there (`Core:Evaluate`); `/bgqc show` still opens it.
 - 1.0.1: default window per BG is Skeide's own layout (2026-12-04, from Skeide's saved variables): AB 303x288 z1.75, WSG 240x330 z1.6, AV 251x489 z2.75, DI 253x349 z1.75 (`window` in `Maps\*.lua`; DI had none). Fresh installs start with `viewKey = "default"` (an empty `views` and the default size), so AB gets its own default; older one-size users still carry theirs over to AB.
 - 1.0.0 (first full release, 2026-12-04; was 0.8.5 in development): `MapFrame:DrawExplored` draws `C_MapExplorationInfo.GetExploredMapTextures` overlays (256 px pieces, edge pieces in power-of-two files, hover-only skipped) over the base art; AV looked undiscovered without them. `/bgqc` prints the overlay count. Tested: AV shows its full map on Forever. Saved points carry the width as `[5]`; `RestorePosition` keeps the right edge when the spot was nearer the right side and the width differs (AB opened against the screen edge from AV's narrower spot). BaseDetector: a blank subzone without an `empty` area is "not at a base" (was "no data", which kept the last base); a manual pick clears when `current` changes from what it was at pick time (`manualFrom`). Skeide saw the old base stick while running between AB bases out of combat; fixed and tested.
@@ -119,8 +120,8 @@ Where they are: `BattlegroundMapForever_6.1.8.zip` and `REPorter-v3.1.1.zip` in 
 - Author name is **Skeide** (.toc, LICENSE, code comments). 
 - Licence: MIT, "Copyright (c) 2026 Skeide", same file as Postmann and FlashCD (2026-12-04).
 - CurseForge project id 1850433 (`## X-Curse-Project-ID` in the .toc). First upload: `v0.8.2-beta` on 2026-12-04; first full release `v1.0.0` the same day (a tag with `-beta` makes a CurseForge beta, `-alpha` an alpha, plain `vX.Y.Z` a release). `CURSEFORGE.md` and `branding/curseforge-summary.txt` are ready for the page.
-- No tests yet. Other addons test plain logic with a fake WoW under lupa (see the skill's patterns.md).
+- Tests: `python tests/test_options.py` (lupa, fake frames) compiles every file and works every settings control. Nothing else is covered yet.
 
 ## Files
 
-Util, Config (defaults), MapData, MapConfig, Maps\ (one config per battleground), MapFrame, Units (teammates), Objectives (bases, towers, timers, rings), Flags, BGChat (announcements), BaseDetector, Callouts (secure buttons), Carriers (flag carrier row), MapClicks, Diagnostics, Score (estimate), QueuePop, Options, Core (events, slash). `branding/` holds the logo, banner, icons, SVG sources and the generator (`branding/src`, `node render.js`, needs Playwright).
+Util, Config (defaults), MapData, MapConfig, Maps\ (one config per battleground), MapFrame, Units (teammates), Objectives (bases, towers, timers, rings), Flags, BGChat (announcements), BaseDetector, Callouts (secure buttons), Carriers (flag carrier row), MapClicks, Diagnostics, Score (estimate), QueuePop, OptionsWidgets (own controls for the settings pages), Options, Core (events, slash). `branding/` holds the logo, banner, icons, SVG sources and the generator (`branding/src`, `node render.js`, needs Playwright).

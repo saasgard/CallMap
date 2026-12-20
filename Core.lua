@@ -232,6 +232,7 @@ local function Refresh()
 	if ns.Flags.overlay then ns.Flags:Update() end
 	if ns.Callouts.bar then ns.Callouts:Apply() end
 	Core:UpdateStatus()
+	if ns.Options then ns.Options:Refresh() end
 end
 Core.Refresh = Refresh
 Core.ApplyAll = Refresh

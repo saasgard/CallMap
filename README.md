@@ -1,4 +1,4 @@
-# CallMap 1.0.2
+# CallMap 1.0.3
 **Battleground Map and Quick Calls** (formerly BG QuickCall)
 
 ## Upgrading from BG QuickCall
@@ -190,5 +190,5 @@ Key bindings: **Esc > Options > Keybindings > CallMap**
 Util, Config (defaults), MapData, MapConfig + Maps\ArathiBasin, WarsongGulch,
 AlteracValley, DarkspearIslands (per-battleground config), MapFrame, Units (teammates),
 Objectives (bases/towers), Flags (WSG), BGChat (battleground announcements),
-BaseDetector, Callouts, Carriers (flag carrier row), MapClicks (map clicks in combat), Score (estimated winner), Diagnostics, Options (settings panel), Core (events,
+BaseDetector, Callouts, Carriers (flag carrier row), MapClicks (map clicks in combat), Score (estimated winner), Diagnostics, OptionsWidgets (controls for the settings pages), Options (settings pages), Core (events,
 slash), Bindings.xml.
