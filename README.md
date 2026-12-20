@@ -130,7 +130,8 @@ Other battlegrounds get no config; `/cm show` opens a plain map there.
    `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\`
    so the result is `...\AddOns\CallMap\CallMap.toc`.
 3. Enable it on the character screen (AddOns button).
-4. `/cm preview` shows the Arathi Basin map outside a battleground.
+4. `/cm preview` shows the Arathi Basin map outside a battleground. The same
+   command again closes it.
 
 ## Settings
 

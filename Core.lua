@@ -187,7 +187,7 @@ local HELP = {
 	"/cm show | hide - open or close the map",
 	"/cm lock | unlock - lock window position and size",
 	"/cm reset - reset window position, size and zoom",
-	"/cm preview [ab | wsg | av | di] - show a battleground map outside battlegrounds",
+	"/cm preview [ab | wsg | av | di] - show a battleground map outside battlegrounds, again to close it",
 	"/cm marker dots | icons | portraits - teammate marker style",
 	"/cm marker circle | dot - shape of the dots",
 	"/cm marker size <6-30> - teammate marker size",
@@ -279,18 +279,22 @@ local function Slash(msg)
 		if MapData.InBattleground() then Util.Print("already in a battleground") return end
 		local cfg = a and ns.MapConfig.ByShort(a)
 		if a and not cfg then Util.Print("preview ab | wsg | av | di") return end
-		if cfg and Core.preview and Core.previewCfg ~= cfg then
-			-- Switch to another battleground's preview.
-			Core.previewCfg = cfg
+		-- The window holds secure buttons, so it can't open or close in combat.
+		if Util.InCombat() then Util.Print("the preview can't be opened or closed in combat") return end
+		if Core.preview and MapFrame:IsShown() and (not cfg or cfg == Core.previewCfg) then
+			-- The same preview again: close it (Skeide, 2026-12-20).
+			Core.preview = false
+			MapFrame:SetShown(false, true)
 			Core:ClearMap()
-		else
-			Core.preview = not Core.preview
-			Core.previewCfg = cfg or ns.MapConfig.configs.ArathiBasin
-			Core:ClearMap()
+			return
 		end
-		if Core.preview then MapFrame:SetShown(true, true) end
+		-- Open it, or switch to another battleground's preview.
+		Core.preview = true
+		Core.previewCfg = cfg or ns.MapConfig.configs.ArathiBasin
+		Core:ClearMap()
+		MapFrame:SetShown(true, true)
 		Core:Evaluate()
-		if Core.preview and not MapFrame.mapID then
+		if not MapFrame.mapID then
 			Util.Print("no " .. Core.previewCfg.title .. " map found yet; it is remembered after you play one match there")
 		end
 	elseif cmd == "marker" then

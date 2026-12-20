@@ -203,7 +203,7 @@ local function BuildRoot(page)
 		local short = cfg.short
 		Button(page, "Preview outside a battleground", cfg.title, function()
 			if SlashCmdList.BGQUICKCALL then SlashCmdList.BGQUICKCALL("preview " .. short) end
-		end)
+		end, "Opens the map as you have it in that battleground: same size, zoom and place. Press again to close it.")
 	end
 end
 

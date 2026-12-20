@@ -126,4 +126,37 @@ assert(Drawn(nil) == 8 and Drawn({}) == 8 and Drawn({ av[2] }) == 8 and Drawn(av
 MF.explored = nil; MF:DrawExplored(1461); assert(#MF.explored == 8) -- client's own list still drawn
 C_MapExplorationInfo = nil; MF.explored = nil; MF:DrawExplored(1461); assert(#MF.explored == 0)
 ''')
+# Preview: open, switch, close; closed with the x, the next press opens it again.
+lua.execute(r'''
+C_Timer = { After = function() end, NewTicker = function() end }
+GetInstanceInfo = function() return "Azeroth", "none", 0, "", 0, 0, false, 0 end
+local shown, drawn = false, nil
+local function Stub() return setmetatable({}, { __index = function() return function() end end }) end
+ns.MapConfig.Register({ id = "ArathiBasin", short = "ab", title = "Arathi Basin", instanceIDs = {} })
+ns.MapData = { InBattleground = function() return false end, GetInstance = function() return "none" end,
+  ResolveMapID = function() return ns.MapConfig.Current().id, "preview" end }
+for _, k in ipairs({ "Units", "Objectives", "Diagnostics", "BaseDetector", "Flags", "Score" }) do ns[k] = Stub() end
+ns.Callouts = { StatusText = function() end }
+C_Map = { GetMapInfo = function() end }
+ns.MapFrame = setmetatable({ SetShown = function(_, s) shown = s end, IsShown = function() return shown end,
+  SetMap = function(self, id) self.mapID = id or false; return id ~= nil end }, { __index = function() return function() end end })
+function Check(cmd, wantShown, wantMap)
+  SlashCmdList.BGQUICKCALL(cmd)
+  assert(shown == wantShown and ns.MapFrame.mapID == (wantMap or false), cmd .. ": " .. tostring(shown) .. " " .. tostring(ns.MapFrame.mapID))
+end
+function Hide() shown = false end
+''')
+load('Core.lua')
+lua.execute(r'''
+Check("preview av", true, "AlteracValley")
+Check("preview ab", true, "ArathiBasin")
+Check("preview ab", false, nil)
+Check("preview av", true, "AlteracValley")
+Hide()
+Check("preview av", true, "AlteracValley")
+Check("preview", false, nil)
+Check("preview", true, "ArathiBasin")
+InCombatLockdown = function() return true end
+Check("preview", true, "ArathiBasin")
+''')
 print('ok')
