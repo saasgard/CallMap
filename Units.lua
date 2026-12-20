@@ -16,7 +16,7 @@
 --    is probed; only units whose position comes back as a plain number get a
 --    label or portrait. Units whose position is nil or secret simply get none
 --    (their engine marker still shows). The probe result is shown in the status
---    line, in /bgqc probe, and saved for later checking.
+--    line, in /cm probe, and saved for later checking.
 --
 -- 3) Lua fallback (only if the engine frame cannot be created): our own
 --    textures from the same probed positions. Units without readable positions

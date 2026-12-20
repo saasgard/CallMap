@@ -526,7 +526,7 @@ function Objectives:Forget()
 	self.state, self.known = {}, {}
 end
 
--- /bgqc bases: what the addon knows about each base and its timer.
+-- /cm bases: what the addon knows about each base and its timer.
 function Objectives:Debug()
 	local now = GetTime()
 	local stamp = MatchStamp()
@@ -725,7 +725,7 @@ function Objectives:StatusText()
 	end
 end
 
--- Saves the client-reported position per map, so it can be checked later (/bgqc bases).
+-- Saves the client-reported position per map, so it can be checked later (/cm bases).
 function Objectives:RememberCoords(mapID, rec)
 	local key = rec.key or rec.name
 	if not key then return end

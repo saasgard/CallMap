@@ -1,4 +1,4 @@
--- CallMap: /bgqc status and /bgqc poi, for checking behaviour on Forever.
+-- CallMap: /cm status and /cm poi, for checking behaviour on Forever.
 local _, ns = ...
 local Util, MapData = ns.Util, ns.MapData
 
@@ -81,11 +81,11 @@ function Diagnostics.POIs()
 	end
 end
 
--- /bgqc probe: what teammate data this client really gives addons right now.
+-- /cm probe: what teammate data this client really gives addons right now.
 function Diagnostics.Probe()
 	local U = ns.Units
 	local P = Util.Print
-	if not U.mapID then P("no map loaded; run this inside a battleground (or /bgqc preview)") return end
+	if not U.mapID then P("no map loaded; run this inside a battleground (or /cm preview)") return end
 	pcall(U.Probe, U)
 	local r = U.probe or {}
 	P("marker engine (game draws positions):", tostring(U.mode == "engine"))
@@ -105,7 +105,7 @@ function Diagnostics.Probe()
 	if ns.Options.error then P("settings panel error:", ns.Options.error) end
 end
 
--- /bgqc chat: the last battleground announcements seen, and the flag state (WSG).
+-- /cm chat: the last battleground announcements seen, and the flag state (WSG).
 function Diagnostics.Chat()
 	local P = Util.Print
 	local log = ns.BGChat.log or {}
@@ -123,7 +123,7 @@ function Diagnostics.Chat()
 	end
 end
 
--- /bgqc learned: what each objective icon was seen to mean in battleground chat.
+-- /cm learned: what each objective icon was seen to mean in battleground chat.
 function Diagnostics.Learned()
 	local P = Util.Print
 	local any = false

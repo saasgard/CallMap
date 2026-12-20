@@ -102,7 +102,7 @@ function Core:UpdateStatus()
 			parts[#parts + 1] = (self.retries or 0) > RETRY_LIMIT
 				and "|cffe2553dMap not available for this battleground|r" or "Waiting for map..."
 		else
-			parts[#parts + 1] = "Not in a battleground (|cffffffff/bgqc preview|r)"
+			parts[#parts + 1] = "Not in a battleground (|cffffffff/cm preview|r)"
 		end
 	else
 		-- Dead in a battleground: when the spirit healer's next wave comes.
@@ -182,40 +182,40 @@ end
 -- Slash commands ----------------------------------------------------------------
 
 local HELP = {
-	"/bgqc options [battlegrounds | map | teammates | buttons | communication | general] - settings",
-	"/bgqc keys - show keyboard shortcuts | /bgqc resetall - reset every setting",
-	"/bgqc show | hide - open or close the map",
-	"/bgqc lock | unlock - lock window position and size",
-	"/bgqc reset - reset window position, size and zoom",
-	"/bgqc preview [ab | wsg | av | di] - show a battleground map outside battlegrounds",
-	"/bgqc marker dots | icons | portraits - teammate marker style",
-	"/bgqc marker circle | dot - shape of the dots",
-	"/bgqc marker size <6-30> - teammate marker size",
-	"/bgqc marker me dot | arrow - your own marker (dot like teammates, or facing arrow)",
-	"/bgqc marker player <8-40> - your arrow size",
-	"/bgqc marker class on | off - class colours for dots",
-	"/bgqc marker color <RRGGBB> - dot colour when class colours are off",
-	"/bgqc marker ring on | off - class-colour ring under icons/portraits",
-	"/bgqc names always | hover | hidden - teammate names",
-	"/bgqc dead normal | dim | fade | grey | hide - dead teammates",
-	"/bgqc offline normal | dim | fade | grey | hide - disconnected teammates",
-	"/bgqc labels on | off - base names",
-	"/bgqc basesize <16-48> - base marker size",
-	"/bgqc timer <seconds> - capture time used when the client gives none",
-	"/bgqc flags on | off - Warsong Gulch flags on the map | /bgqc carriers on | off - flag carrier line",
-	"/bgqc auto on | off - open/close automatically",
-	"/bgqc alpha <0.2-1> - window opacity",
-	"/bgqc base <name> | auto - say which base you are at (or right-click it on the map)",
-	"/bgqc detect on | off - automatic base detection",
-	"/bgqc radius <yards> | 0 - detection radius (0 = map default)",
-	"/bgqc delay <seconds> - how long a new base must hold before it shows",
-	"/bgqc buttons on | off - callout bar under the map",
-	"/bgqc buttonheight <16-40> | spacing <0-10> - callout button size",
-	"/bgqc format <text> - callout text, {base} and {call} (default: [{base}] {call})",
-	"/bgqc cooldown <0-15> - seconds between callouts",
-	"/bgqc channel auto | instance | raid | party - where callouts go",
-	"/bgqc bases - base positions from the client, your position, distances",
-	"/bgqc status | probe | poi | chat | learned | pos - diagnostics",
+	"/cm options [battlegrounds | map | teammates | buttons | communication | general] - settings",
+	"/cm keys - show keyboard shortcuts | /cm resetall - reset every setting",
+	"/cm show | hide - open or close the map",
+	"/cm lock | unlock - lock window position and size",
+	"/cm reset - reset window position, size and zoom",
+	"/cm preview [ab | wsg | av | di] - show a battleground map outside battlegrounds",
+	"/cm marker dots | icons | portraits - teammate marker style",
+	"/cm marker circle | dot - shape of the dots",
+	"/cm marker size <6-30> - teammate marker size",
+	"/cm marker me dot | arrow - your own marker (dot like teammates, or facing arrow)",
+	"/cm marker player <8-40> - your arrow size",
+	"/cm marker class on | off - class colours for dots",
+	"/cm marker color <RRGGBB> - dot colour when class colours are off",
+	"/cm marker ring on | off - class-colour ring under icons/portraits",
+	"/cm names always | hover | hidden - teammate names",
+	"/cm dead normal | dim | fade | grey | hide - dead teammates",
+	"/cm offline normal | dim | fade | grey | hide - disconnected teammates",
+	"/cm labels on | off - base names",
+	"/cm basesize <16-48> - base marker size",
+	"/cm timer <seconds> - capture time used when the client gives none",
+	"/cm flags on | off - Warsong Gulch flags on the map | /cm carriers on | off - flag carrier line",
+	"/cm auto on | off - open/close automatically",
+	"/cm alpha <0.2-1> - window opacity",
+	"/cm base <name> | auto - say which base you are at (or right-click it on the map)",
+	"/cm detect on | off - automatic base detection",
+	"/cm radius <yards> | 0 - detection radius (0 = map default)",
+	"/cm delay <seconds> - how long a new base must hold before it shows",
+	"/cm buttons on | off - callout bar under the map",
+	"/cm buttonheight <16-40> | spacing <0-10> - callout button size",
+	"/cm format <text> - callout text, {base} and {call} (default: [{base}] {call})",
+	"/cm cooldown <0-15> - seconds between callouts",
+	"/cm channel auto | instance | raid | party - where callouts go",
+	"/cm bases - base positions from the client, your position, distances",
+	"/cm status | probe | poi | chat | learned | pos - diagnostics",
 }
 
 local function OnOff(v)
@@ -311,7 +311,7 @@ local function Slash(msg)
 		db.markers[cmd] = a; Refresh()
 	elseif cmd == "options" or cmd == "config" then
 		local page = ({ battlegrounds = "Battlegrounds", bgs = "Battlegrounds", map = "Map", teammates = "Teammates", buttons = "Buttons", communication = "Communication", general = "General" })[a or ""]
-		if not (ns.Options and ns.Options:Open(page)) then Util.Print("settings panel unavailable; use /bgqc help") end
+		if not (ns.Options and ns.Options:Open(page)) then Util.Print("settings panel unavailable; use /cm help") end
 	elseif cmd == "keys" then
 		for _, call in ipairs(Config.CALLS) do Util.Print(ns.Callouts.SayOf(call) .. ":", ns.Options.KeysFor(call.id)) end
 	elseif cmd == "resetall" then
@@ -341,7 +341,7 @@ local function Slash(msg)
 			db.callouts.format = text
 			Util.Print("callout format:", text, "->", ns.Callouts:Format("Blacksmith", ns.Callouts.CALLS[4]))
 		else
-			Util.Print("format must contain {call}, e.g. /bgqc format [{base}] {call}")
+			Util.Print("format must contain {call}, e.g. /cm format [{base}] {call}")
 		end
 	elseif cmd == "bases" then
 		ns.BaseDetector:Report()
@@ -387,7 +387,8 @@ local function Slash(msg)
 	end
 end
 
-SLASH_BGQUICKCALL1 = "/bgqc"
+SLASH_BGQUICKCALL1 = "/cm"
 SLASH_BGQUICKCALL2 = "/callmap"
-SLASH_BGQUICKCALL3 = "/bgquickcall"
+SLASH_BGQUICKCALL3 = "/bgqc" -- the old names, from BG QuickCall
+SLASH_BGQUICKCALL4 = "/bgquickcall"
 SlashCmdList.BGQUICKCALL = Slash

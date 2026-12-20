@@ -6,7 +6,7 @@
 -- Not published anywhere: the capture point names, the instance ID and the map ID.
 -- So nothing is hard-coded:
 --   * recognised by the instance name, and the map is whatever the client says
---     you are on (GetBestMapForUnit). The map ID is remembered for /bgqc preview di.
+--     you are on (GetBestMapForUnit). The map ID is remembered for /cm preview di.
 --   * every capture point the client reports on the map (C_AreaPoiInfo) is used,
 --     keyed by its own name; ownership as in Alterac Valley (atlas, description,
 --     or learned from the battleground announcements).

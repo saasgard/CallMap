@@ -8,8 +8,8 @@
 --   2. Subzone: GetSubZoneText() is the client's own area name ("Stables", ...),
 --      set by the game's area triggers. Matched against the objective names the
 --      client reports (same language), plus aliases learned from manual picks.
---   3. Manual: right-click a base on the map or /bgqc base <name>. A manual pick
---      wins until /bgqc base auto, a right-click on the same base, leaving, or
+--   3. Manual: right-click a base on the map or /cm base <name>. A manual pick
+--      wins until /cm base auto, a right-click on the same base, leaving, or
 --      until detection sees you arrive at or leave a base (you moved on).
 --
 -- Anti-flicker: a new base must stay the candidate for `enterDelay` seconds; the
@@ -68,7 +68,7 @@ function Detector:FromPosition(cfg, mapID)
 		return nil
 	end
 	local w, h = WorldSize(mapID)
-	local scaleX, scaleY = w or 1000, h or 1000 -- without world size, 1 unit = 1000 "yards" (marked in /bgqc bases)
+	local scaleX, scaleY = w or 1000, h or 1000 -- without world size, 1 unit = 1000 "yards" (marked in /cm bases)
 	self.yardsKnown = w ~= nil
 	local best, bestD
 	local dist = {}
@@ -309,7 +309,7 @@ function Detector:OpenMenu(owner)
 	if nextRec then self:SetManual(nextRec) else self:SetManualByName("auto") end
 end
 
--- /bgqc bases --------------------------------------------------------------------------
+-- /cm bases --------------------------------------------------------------------------
 
 function Detector:Report()
 	local P = Util.Print

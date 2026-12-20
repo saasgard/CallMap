@@ -98,7 +98,7 @@ function BGChat:OnMessage(event, text)
 	end)
 end
 
--- Last few lines, for /bgqc chat.
+-- Last few lines, for /cm chat.
 function BGChat:Remember(text, faction)
 	local log = self.log
 	log[#log + 1] = string.format("[%s] %s", faction or "-", text)

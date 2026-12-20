@@ -1,4 +1,4 @@
--- CallMap: settings (Esc > Options > AddOns > CallMap, or /bgqc options).
+-- CallMap: settings (Esc > Options > AddOns > CallMap, or /cm options).
 --
 -- Pages: Battlegrounds, Map, Teammates, Buttons, Communication, General
 -- (subcategories under "CallMap"). Each page is our own frame with our own
@@ -80,7 +80,7 @@ local function BuildTeammates(cat)
 		"Dots and class icons are drawn by the game and always work. Portraits need teammate positions the game may hide in battlegrounds; then the class icon stays.")
 	Dropdown(cat, "markers", "names", "Teammate names", Config.NAME_MODES, { "always", "hover", "hidden" },
 		"Always-visible names need readable positions. When the game hides them, names show on mouseover instead.")
-	Checkbox(cat, "markers", "classColor", "Class-coloured dots", "Off: all dots use one colour (/bgqc marker color RRGGBB).")
+	Checkbox(cat, "markers", "classColor", "Class-coloured dots", "Off: all dots use one colour (/cm marker color RRGGBB).")
 	Checkbox(cat, "markers", "indicator", "Class colour ring", "A class-coloured ring under class icons and portraits.")
 	Dropdown(cat, "markers", "shape", "Dot shape", { circle = "Filled circle", dot = "Dot in circle" }, { "circle", "dot" })
 	Slider(cat, "markers", "size", "Teammate marker size", 6, 30, 1)
@@ -150,7 +150,7 @@ end
 
 -- Where the map opens: its own page so it is easy to find (Skeide, 2026-12-17).
 local function BuildBattlegrounds(cat)
-	Checkbox(cat, "behaviour", "autoShow", "Open the map in battlegrounds", "Off: it never opens by itself. /bgqc show still opens it.")
+	Checkbox(cat, "behaviour", "autoShow", "Open the map in battlegrounds", "Off: it never opens by itself. /cm show still opens it.")
 	Header(cat, "Battlegrounds")
 	-- One box per battleground: untick to keep the map closed there.
 	for _, cfg in ipairs(ns.MapConfig.list) do
@@ -158,10 +158,10 @@ local function BuildBattlegrounds(cat)
 		cat:Checkbox(cfg.title,
 			function() return not ns.db.behaviour.skipMaps[id] end,
 			Applying(function(v) ns.db.behaviour.skipMaps[id] = (not v) or nil end),
-			"Off: the map stays closed in " .. cfg.title .. ". /bgqc show still opens it.")
+			"Off: the map stays closed in " .. cfg.title .. ". /cm show still opens it.")
 	end
 	Header(cat, "Outside")
-	Checkbox(cat, "behaviour", "hideOutside", "Hide outside battlegrounds", "Closes the map when you leave. /bgqc show still opens it anywhere.")
+	Checkbox(cat, "behaviour", "hideOutside", "Hide outside battlegrounds", "Closes the map when you leave. /cm show still opens it anywhere.")
 end
 
 local function BuildGeneral(cat)

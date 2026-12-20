@@ -75,7 +75,7 @@ Status: **tested** = Skeide confirmed in game; otherwise from code, Capping or B
 
 - `CallMapDB` is the saved variable. `Config.lua` copies `BGQuickCallDB` into it once (copy only, the old one is left alone).
 - Binding IDs `BGQUICKCALL_*`, `SlashCmdList.BGQUICKCALL` and the click bindings `CLICK BGQuickCallTargetEFC` / `BGQuickCallPingEFC` keep their old names so players' keys survive. `BINDING_HEADER_BGQUICKCALL = "CallMap"`.
-- `/bgqc`, `/callmap` and `/bgquickcall` all work.
+- `/cm` is the main command and the one all text shows (Skeide, 2026-12-20). `/callmap`, `/bgqc` and `/bgquickcall` still work. Notes below that say `/bgqc` mean the same commands.
 
 ## Version history (from project memory, 2026-12-04)
 

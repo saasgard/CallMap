@@ -176,7 +176,7 @@ function MapFrame:Create()
 	ns.Util.Text(baseText, -1)
 	f.baseText = baseText
 
-	local close = TextButton(title, "x", "Close (|cffffffff/bgqc show|r to reopen)", function()
+	local close = TextButton(title, "x", "Close (|cffffffff/cm show|r to reopen)", function()
 		if Frozen() then return end -- the click areas would stay on screen, invisible
 		MapFrame:SetShown(false, true)
 	end)

@@ -6,8 +6,8 @@
 Install the `CallMap` folder in `_forever_\Interface\AddOns\` and delete the old
 `BG QuickCall` folder. Your settings carry over when the old saved settings file
 `WTF\Account\<account>\SavedVariables\BG QuickCall.lua` is copied as `CallMap.lua`
-in the same folder (done for you on this PC). Key bindings stay. `/bgqc` still
-works, and `/callmap` is new.
+in the same folder (done for you on this PC). Key bindings stay. Commands
+start with `/cm` or `/callmap`; the old `/bgqc` still works.
 
 
 Battleground map for WoW Forever 1.60.1 (interface 16001) with teammate
@@ -108,7 +108,7 @@ from `Maps\`. Each one works differently:
   where the game reports it. The flag carrier line appears once the game's flag
   announcement wording has been recognised. Buttons: 1 2 3 4 5+ HELP, second
   row SAFE LOST (no flag carrier buttons: the flag line already shows the carrier). Its map is remembered after your first match, which makes
-  `/bgqc preview di` work.
+  `/cm preview di` work.
 
 Each battleground keeps its own window size, zoom and view (Warsong Gulch and
 Alterac Valley start tall and narrow). Capture timers use the map's real time
@@ -119,9 +119,9 @@ A base that only drops off the map for a moment while the game swaps its
 icon, or a map that is briefly lost on a zone change, keeps its timer.
 Base names show only when the mouse is over a marker (setting "Base names on
 hover"), so the map stays clean.
-`/bgqc bases` lists every base with its state, how long, and time left.
+`/cm bases` lists every base with its state, how long, and time left.
 
-Other battlegrounds get no config; `/bgqc show` opens a plain map there.
+Other battlegrounds get no config; `/cm show` opens a plain map there.
 
 ## Install
 
@@ -130,11 +130,11 @@ Other battlegrounds get no config; `/bgqc show` opens a plain map there.
    `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\`
    so the result is `...\AddOns\CallMap\CallMap.toc`.
 3. Enable it on the character screen (AddOns button).
-4. `/bgqc preview` shows the Arathi Basin map outside a battleground.
+4. `/cm preview` shows the Arathi Basin map outside a battleground.
 
 ## Settings
 
-Open with **Esc > Options > AddOns > CallMap**, or type `/bgqc options`.
+Open with **Esc > Options > AddOns > CallMap**, or type `/cm options`.
 Everything is saved in the `BGQuickCallDB` saved variable and works with the
 defaults out of the box.
 
@@ -151,7 +151,7 @@ defaults out of the box.
 - **General**: move window, lock, remember position, window transparency, text size, base detection radius and delay, reset all.
 
 Key bindings: **Esc > Options > Keybindings > CallMap**
-(`/bgqc keys` lists the current ones).
+(`/cm keys` lists the current ones).
 
 ## Using it
 
@@ -181,7 +181,7 @@ Key bindings: **Esc > Options > Keybindings > CallMap**
 
 ## Slash commands
 
-`/bgqc help` lists all of them. Useful ones: `show`, `hide`, `lock`, `options`,
+`/cm help` lists all of them. Useful ones: `show`, `hide`, `lock`, `options`,
 `keys`, `preview ab | wsg | av | di`, `status`, `probe`, `bases`, `poi`, `chat`,
 `learned`, `pos`, `resetall`.
 

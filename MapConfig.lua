@@ -3,7 +3,7 @@
 -- to RECOGNISE the battleground and its objectives. It holds no coordinates:
 -- positions come from the client in every match (C_AreaPoiInfo for bases and
 -- towers, C_PvP.GetBattlefieldFlagPosition for flags) and the ones seen are
--- saved per map in CallMapDB.objectiveCoords (/bgqc bases).
+-- saved per map in CallMapDB.objectiveCoords (/cm bases).
 local _, ns = ...
 local Util = ns.Util
 
@@ -12,7 +12,7 @@ ns.MapConfig = MapConfig
 
 --[[ Config fields
 	id            unique key, e.g. "ArathiBasin"
-	short         word for /bgqc preview <short>
+	short         word for /cm preview <short>
 	title         display name
 	instanceIDs   { [instanceID] = true } (8th return of GetInstanceInfo)
 	instanceNames English instance names, second way to recognise the battleground
