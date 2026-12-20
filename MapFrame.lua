@@ -392,6 +392,7 @@ end
 function MapFrame:ApplySettings()
 	local f, w = self.frame, ns.db.window
 	if not f then return end
+	self:SetLocked(w.locked) -- the L and the resize corner follow the setting
 	local scale = Util.Clamp(w.scale or 1, 0.5, 2)
 	if f:GetScale() ~= scale then
 		f:SetScale(scale)
@@ -409,7 +410,7 @@ function MapFrame:ApplySettings()
 	end
 end
 
--- Settings > General > Move window: show it, unlock it, and point at the title bar.
+-- Settings > Window > Move window: show it, unlock it, and point at the title bar.
 function MapFrame:StartMoveHint()
 	self:SetShown(true, true)
 	self:SetLocked(false)
@@ -457,7 +458,7 @@ function MapFrame:SetShown(show, userAction)
 	self:Create()
 	if userAction then ns.db.window.shown = show and true or false end
 	self.frame:SetShown(show)
-	if show then self:Layout() end
+	if show then self:Layout() elseif ns.Core then ns.Core:EndPreview() end
 end
 
 function MapFrame:IsShown()

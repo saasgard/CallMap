@@ -28,6 +28,8 @@ MapClicks.lua
 Diagnostics.lua
 Score.lua
 QueuePop.lua
+Demo.lua
 OptionsWidgets.lua
 Options.lua
+OptionsWindow.lua
 Core.lua

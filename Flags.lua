@@ -72,6 +72,7 @@ function Flags:SetMap(mapID, cfg)
 	self.respawnSeconds = cfg and cfg.flagRespawn or nil
 	self.respawnWindow = cfg and cfg.flagRespawnWindow or 0
 	self:ResetState()
+	if self.active and ns.Demo and ns.Demo.On() then ns.Demo:FillFlags(self) end
 	self:Update()
 end
 
@@ -178,6 +179,7 @@ local function Marker(self, i)
 end
 
 function Flags:ReadPositions()
+	if ns.Demo and ns.Demo.On() then return ns.Demo:FlagPositions() end
 	local list = {}
 	if not (self.mapID and GetNumBattlefieldFlagPositions and C_PvP and C_PvP.GetBattlefieldFlagPosition) then
 		return list
@@ -200,7 +202,7 @@ function Flags:Update()
 	local show = self.active and ns.db.objectives.flags and ns.MapFrame:IsShown() and ns.MapFrame.mapW ~= nil
 	local list = show and self:ReadPositions() or {}
 	self.positions = list
-	if show then self:LearnTextures() end
+	if show and not (ns.Demo and ns.Demo.On()) then self:LearnTextures() end
 	self:FillFromTokens()
 	self:Reposition()
 	self:UpdateStrip()

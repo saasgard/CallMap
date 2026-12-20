@@ -43,11 +43,34 @@ function Core:ClearMap()
 	ns.Score:SetMap(nil)
 end
 
+-- The preview: a made-up match (Demo.lua) on a battleground's map. Out of
+-- combat only, because the window holds secure buttons.
+function Core:StartPreview(cfg)
+	self.preview = true
+	self.previewCfg = cfg or self.previewCfg or ns.MapConfig.configs.ArathiBasin
+	ns.Demo:Start(self.previewCfg)
+	self:ClearMap()
+	MapFrame:SetShown(true)
+	self:Evaluate()
+	if not MapFrame.mapID then
+		Util.Print("no " .. self.previewCfg.title .. " map found yet; it is remembered after you play one match there")
+	end
+end
+
+-- Called by MapFrame:SetShown when the window closes, however it is closed.
+function Core:EndPreview()
+	if not self.preview then return end
+	self.preview = false
+	self:ClearMap()
+	if ns.Options then ns.Options:PreviewEnded() end
+end
+
 -- Called on every zone change. Decides what the window shows.
 function Core:Evaluate()
 	local inBG = MapData.InBattleground()
 	if inBG then
-		self.preview = false
+		-- The preview's made-up match never follows you into a real one.
+		if self.preview then MapFrame:SetShown(false) end
 		local beh = ns.db.behaviour
 		local here = ns.MapConfig.InstanceConfig()
 		local wanted = here ~= nil and not beh.skipMaps[here.id]
@@ -81,6 +104,7 @@ function Core:Evaluate()
 		end
 	end
 	self:UpdateStatus()
+	if ns.Options then ns.Options:UpdateFooter() end
 end
 
 function Core:ScheduleRetry()
@@ -182,12 +206,12 @@ end
 -- Slash commands ----------------------------------------------------------------
 
 local HELP = {
-	"/cm options [battlegrounds | map | teammates | buttons | communication | general] - settings",
+	"/cm options [battlegrounds | window | players | bases | buttons | chat] - settings",
 	"/cm keys - show keyboard shortcuts | /cm resetall - reset every setting",
 	"/cm show | hide - open or close the map",
 	"/cm lock | unlock - lock window position and size",
 	"/cm reset - reset window position, size and zoom",
-	"/cm preview [ab | wsg | av | di] - show a battleground map outside battlegrounds, again to close it",
+	"/cm preview [ab | wsg | av | di] - show a made-up match outside battlegrounds, again to close it",
 	"/cm marker dots | icons | portraits - teammate marker style",
 	"/cm marker circle | dot - shape of the dots",
 	"/cm marker size <6-30> - teammate marker size",
@@ -237,13 +261,15 @@ end
 Core.Refresh = Refresh
 Core.ApplyAll = Refresh
 
--- Settings > General > Reset: back to defaults, keeping what was learned in matches.
+-- "Reset all settings": back to defaults, keeping what was learned in matches.
 function Core.ResetSettings()
 	Config.ResetAll()
 	MapFrame.sessionPoint, MapFrame.sessionPoints = nil, nil
 	MapFrame:RestorePosition()
 	MapFrame:SetLocked(ns.db.window.locked)
 	Refresh()
+	-- The preview goes back to the battleground's own window size too.
+	if Core.preview and not Util.InCombat() then Core:StartPreview() end
 	Util.Print("all settings reset to defaults")
 end
 
@@ -283,20 +309,11 @@ local function Slash(msg)
 		if Util.InCombat() then Util.Print("the preview can't be opened or closed in combat") return end
 		if Core.preview and MapFrame:IsShown() and (not cfg or cfg == Core.previewCfg) then
 			-- The same preview again: close it (Skeide, 2026-12-20).
-			Core.preview = false
 			MapFrame:SetShown(false, true)
-			Core:ClearMap()
 			return
 		end
 		-- Open it, or switch to another battleground's preview.
-		Core.preview = true
-		Core.previewCfg = cfg or ns.MapConfig.configs.ArathiBasin
-		Core:ClearMap()
-		MapFrame:SetShown(true, true)
-		Core:Evaluate()
-		if not MapFrame.mapID then
-			Util.Print("no " .. Core.previewCfg.title .. " map found yet; it is remembered after you play one match there")
-		end
+		Core:StartPreview(cfg or ns.MapConfig.configs.ArathiBasin)
 	elseif cmd == "marker" then
 		local m = db.markers
 		if STYLE_WORDS[a] then m.style = STYLE_WORDS[a]
@@ -314,12 +331,15 @@ local function Slash(msg)
 	elseif (cmd == "dead" or cmd == "offline") and Config.STATUS_LOOKS[a or ""] then
 		db.markers[cmd] = a; Refresh()
 	elseif cmd == "options" or cmd == "config" then
-		local page = ({ battlegrounds = "Battlegrounds", bgs = "Battlegrounds", map = "Map", teammates = "Teammates", buttons = "Buttons", communication = "Communication", general = "General" })[a or ""]
-		if not (ns.Options and ns.Options:Open(page)) then Util.Print("settings panel unavailable; use /cm help") end
+		-- The names from before 1.0.3 (map, teammates, communication, general) still work.
+		local page = ({ battlegrounds = "Battlegrounds", bgs = "Battlegrounds", window = "Window", map = "Window", general = "Window",
+			players = "Players", teammates = "Players", bases = "Bases and flags", flags = "Bases and flags",
+			buttons = "Buttons", chat = "Chat", communication = "Chat" })[a or ""]
+		if not (ns.Options and ns.Options:Open(page)) then Util.Print("settings window unavailable; use /cm help") end
 	elseif cmd == "keys" then
 		for _, call in ipairs(Config.CALLS) do Util.Print(ns.Callouts.SayOf(call) .. ":", ns.Options.KeysFor(call.id)) end
 	elseif cmd == "resetall" then
-		StaticPopup_Show("BGQUICKCALL_RESET")
+		ns.Options:AskReset()
 	elseif cmd == "base" then
 		if not ns.BaseDetector:SetManualByName(a) then Util.Print("no base matching", tostring(a)) end
 	elseif cmd == "detect" and OnOff(a) ~= nil then

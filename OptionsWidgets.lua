@@ -5,8 +5,8 @@
 -- addon code, and the next game setting drawn in it runs as addon code too. With
 -- CallMap's old pages, changing "Status Text" afterwards made the health bars
 -- fail on their secret numbers ("execution tainted by 'CallMap'", 2026-12-20;
--- worked out from the Forever UI source). So each page is a frame of our own,
--- registered as a canvas, and nothing here uses the game's templates or menus.
+-- worked out from the Forever UI source). So each page is a frame of our own in
+-- our own window, and nothing here uses the game's templates or menus.
 local _, ns = ...
 
 local Widgets = {}
@@ -54,6 +54,8 @@ local function TextButton(parent, w, h, text, onClick)
 	return b
 end
 
+Widgets.TextButton = TextButton
+
 local function Tooltip(frame, title, tip)
 	if not tip then return end
 	frame:HookScript("OnEnter", function(self)
@@ -69,7 +71,7 @@ end
 function Widgets.NewPage(title, build, onError)
 	local frame = CreateFrame("Frame")
 	frame:Hide()
-	local page = setmetatable({ frame = frame, title = title, y = 0, refreshers = {} }, { __index = Page })
+	local page = setmetatable({ frame = frame, title = title, build = build, y = 0, refreshers = {} }, { __index = Page })
 	frame:SetScript("OnShow", function()
 		if not page.content then
 			page:CreateBody()

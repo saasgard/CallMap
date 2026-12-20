@@ -48,6 +48,13 @@ function Detector:Reset()
 	ns.Objectives:SetHighlight(nil)
 end
 
+-- The preview: you are at the demo's base, unless detection is off.
+function Detector:SetDemo(rec)
+	self.current = ns.db.detection.enabled and rec or nil
+	self.source = self.current and "demo" or nil
+	self:Apply()
+end
+
 -- Map objectives plus areas without an icon (Warsong Gulch).
 local function Objectives()
 	return ns.Objectives:AllRecs()
@@ -263,7 +270,7 @@ function Detector:SetManual(rec)
 	if rec and self.manual == rec then rec = nil end -- clicking the same base again clears it
 	self.manual, self.manualFrom = rec, self.current
 	-- Learn the subzone name as an alias when the client's area name didn't match.
-	if rec and self.subzone and self.subzone ~= "" and rec.key and self:FromSubzone() ~= rec then
+	if rec and not ns.Core.preview and self.subzone and self.subzone ~= "" and rec.key and self:FromSubzone() ~= rec then
 		ns.db.detection.aliases[self.subzone:lower()] = rec.key
 	end
 	self:Apply()

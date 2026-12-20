@@ -217,6 +217,7 @@ end
 -- Re-reads every POI for the map and updates markers.
 function Objectives:Refresh()
 	if not self.overlay then return end
+	if ns.Demo and ns.Demo.On() then return self:RefreshDemo() end
 	local mapID = self.mapID
 	local ids = mapID and C_AreaPoiInfo.GetAreaPOIForMap(mapID) or {}
 	local now = GetTime()
@@ -335,6 +336,28 @@ function Objectives:Refresh()
 	self:Reposition()
 	self:UpdateTimers()
 	self:SetHighlight(self.highlighted)
+end
+
+-- The preview's made-up bases: drawn the same way, but nothing is learned or saved.
+function Objectives:RefreshDemo()
+	local recs = self.mapID and ns.Demo:Bases() or {}
+	wipe(self.order)
+	for i, rec in ipairs(recs) do
+		local m = self.markers[i]
+		if not m then
+			m = CreateMarker(self.overlay)
+			self.markers[i] = m
+		end
+		m.rec = rec
+		SetIcon(m.icon, rec)
+		self.order[i] = rec
+	end
+	for i = #recs + 1, #self.markers do self.markers[i]:Hide() end
+	self.count = #recs
+	self:Restyle()
+	self:Reposition()
+	self:UpdateTimers()
+	ns.BaseDetector:SetDemo(self.mapID and ns.Demo:Here(self:AllRecs()) or nil)
 end
 
 function Objectives:Restyle()

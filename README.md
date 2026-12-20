@@ -130,26 +130,31 @@ Other battlegrounds get no config; `/cm show` opens a plain map there.
    `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\`
    so the result is `...\AddOns\CallMap\CallMap.toc`.
 3. Enable it on the character screen (AddOns button).
-4. `/cm preview` shows the Arathi Basin map outside a battleground. The same
+4. `/cm preview` shows Arathi Basin with a made-up match outside a battleground. The same
    command again closes it.
 
 ## Settings
 
-Open with **Esc > Options > AddOns > CallMap**, or type `/cm options`.
-Everything is saved in the `BGQuickCallDB` saved variable and works with the
+Type `/cm options`, or use the button under **Esc > Options > AddOns > CallMap**.
+On pages that change how the map looks, a preview with a made-up match opens
+beside the window. Pick the battleground for it at the bottom.
+Everything is saved in the `CallMapDB` saved variable and works with the
 defaults out of the box.
 
 - **Battlegrounds**: open the map in battlegrounds, one box per battleground
-  (untick one to keep the map closed there), hide outside battlegrounds.
-- **Map**: size (scale), zoom, map transparency, base names, base ownership
-  colours, contested ring and timer, your own marker (small facing arrow, or a dot with a gold centre), teammates.
-- **Teammates**: class dots / class icons / portraits, names always / on
+  (untick one to keep the map closed there), hide outside battlegrounds, join
+  popup timer, estimated winner.
+- **Window**: size, zoom, text size, opacity, move, lock, remember position.
+- **Players**: your own marker (small facing arrow, or a dot with a gold
+  centre); teammates as class dots / class icons / portraits, names always / on
   mouseover / hidden, dead and offline appearance.
+- **Bases and flags**: marker size, names on hover, ownership colours, contested
+  ring and timer, flags and the carrier line, base detection.
 - **Buttons**: show/hide each callout, position, colour, labels (Edit labels),
-  button size and spacing, keyboard shortcuts (Set keys).
-- **Communication**: channel, message format (must contain `{call}`), cooldown,
-  sounds (sent / blocked / teammate INC), last callout display.
-- **General**: move window, lock, remember position, window transparency, text size, base detection radius and delay, reset all.
+  button size and spacing, last callout display, keyboard shortcuts (Set keys).
+- **Chat**: channel, message format (must contain `{call}`), cooldown,
+  sounds (sent / blocked / teammate INC).
+- **Reset all settings** is at the bottom left and asks for a second click.
 
 Key bindings: **Esc > Options > Keybindings > CallMap**
 (`/cm keys` lists the current ones).
@@ -191,5 +196,5 @@ Key bindings: **Esc > Options > Keybindings > CallMap**
 Util, Config (defaults), MapData, MapConfig + Maps\ArathiBasin, WarsongGulch,
 AlteracValley, DarkspearIslands (per-battleground config), MapFrame, Units (teammates),
 Objectives (bases/towers), Flags (WSG), BGChat (battleground announcements),
-BaseDetector, Callouts, Carriers (flag carrier row), MapClicks (map clicks in combat), Score (estimated winner), Diagnostics, OptionsWidgets (controls for the settings pages), Options (settings pages), Core (events,
+BaseDetector, Callouts, Carriers (flag carrier row), MapClicks (map clicks in combat), Score (estimated winner), Diagnostics, Demo (the made-up match in the preview), OptionsWidgets (controls for the settings pages), Options (settings pages), OptionsWindow (the settings window), Core (events,
 slash), Bindings.xml.

@@ -34,7 +34,15 @@ local RING_SCALE = 1.45     -- indicator ring size relative to the marker
 -- Unit lists ----------------------------------------------------------------------
 
 -- Unit tokens for the current group, player excluded where we can tell.
+-- The preview's made-up teammates (Demo.lua), or nil.
+local function DemoUnit(unit)
+	local D = ns.Demo
+	return D and D.On() and D.units[unit] or nil
+end
+local function DemoOn() return ns.Demo ~= nil and ns.Demo.On() end
+
 function Units:IterateTeam()
+	if DemoOn() then return ns.Demo.team end
 	local list = {}
 	local prefix, count
 	if IsInRaid() then
@@ -61,6 +69,8 @@ end
 
 -- Readable class file name ("WARRIOR") or nil when unknown/secret.
 local function ClassOf(unit)
+	local d = DemoUnit(unit)
+	if d then return d.class end
 	local _, class = UnitClass(unit)
 	return Util.Plain(class)
 end
@@ -72,6 +82,8 @@ end
 
 -- "alive" | "dead" | "offline" (offline wins). Unknown/secret counts as alive.
 local function StatusOf(unit)
+	local d = DemoUnit(unit)
+	if d then return d.status end
 	local online = UnitIsConnected(unit)
 	if not Util.IsSecret(online) and online == false then return "offline" end
 	local dead = UnitIsDeadOrGhost(unit)
@@ -79,6 +91,18 @@ local function StatusOf(unit)
 	return "alive"
 end
 Units.StatusOf = StatusOf
+
+-- May be secret: only for a font string or tooltip.
+local function NameOf(unit)
+	local d = DemoUnit(unit)
+	if d then return d.name end
+	return UnitName(unit)
+end
+
+-- The client draws the markers, except the preview's: it doesn't know those units.
+function Units:UsesEngine()
+	return self.mode == "engine" and not DemoOn()
+end
 
 -- Applies the dead/offline look. Returns r, g, b, a or nil when hidden.
 local function ApplyStatusLook(look, r, g, b)
@@ -153,7 +177,11 @@ function Units:Create(canvas, overlay)
 	self.created = true
 	self.canvas, self.overlay = canvas, overlay
 	self.units, self.shown, self.signature, self.readable = {}, {}, {}, {}
-	self.labels, self.portraits, self.pool = {}, {}, {}
+	self.labels, self.portraits, self.pool, self.ringPool = {}, {}, {}, {}
+	-- Markers we draw ourselves sit where the client's would: above the bases.
+	self.luaLayer = CreateFrame("Frame", nil, canvas)
+	self.luaLayer:SetAllPoints(canvas)
+	self.luaLayer:SetFrameLevel(canvas:GetFrameLevel() + 10)
 
 	local main, err = CreateUPF(canvas, 10)
 	if main then
@@ -192,7 +220,7 @@ function Units:SetMap(mapID)
 	if self.mode == "engine" then
 		for _, upf in ipairs(self:EngineFrames()) do
 			if mapID then pcall(upf.SetUiMapID, upf, mapID) end
-			upf:SetShown(mapID ~= nil and not self.hiddenByMap)
+			upf:SetShown(mapID ~= nil and not self.hiddenByMap and not DemoOn())
 		end
 	end
 	self.sinceProbe = PROBE_INTERVAL -- probe on the next frame
@@ -213,6 +241,12 @@ end
 -- Reads one unit's map position. Returns x, y (plain numbers) or nil plus a reason.
 function Units:ReadPosition(unit)
 	if not self.mapID then return nil, "nomap" end
+	if DemoOn() then
+		if unit == "player" then return ns.Demo:PlayerPosition() end
+		local d = DemoUnit(unit)
+		if d then return d.x, d.y end
+		return nil, "nil"
+	end
 	local ok, pos = pcall(C_Map.GetPlayerMapPosition, self.mapID, unit)
 	if not ok then return nil, "error" end
 	if pos == nil then return nil, "nil" end
@@ -366,7 +400,7 @@ function Units:UpdateOverlay()
 						np = np + 1
 						local t = GetPortrait(self, np)
 						if t.unit ~= unit then
-							pcall(SetPortraitTexture, t, unit) -- round portrait
+							pcall(SetPortraitTexture, t, DemoUnit(unit) and "player" or unit) -- round portrait
 							t.unit = unit
 						end
 						t:SetSize(m.size + 6, m.size + 6)
@@ -379,7 +413,7 @@ function Units:UpdateOverlay()
 					if wantNames then
 						nl = nl + 1
 						local fs = GetLabel(self, nl)
-						pcall(fs.SetText, fs, UnitName(unit)) -- may be secret; a font string can still show it
+						pcall(fs.SetText, fs, (NameOf(unit))) -- may be secret; a font string can still show it
 						local r, g, b = ClassRGB(ClassOf(unit))
 						fs:SetTextColor(r or 1, g or 1, b or 1)
 						fs:SetAlpha(alive and 1 or 0.6)
@@ -400,12 +434,13 @@ function Units:UpdateOverlay()
 	end
 end
 
--- Lua fallback (no engine frame) ----------------------------------------------------------
+-- Lua fallback (no engine frame, and the preview) ----------------------------------------------------------
 
 function Units:UpdateFallback()
 	local s, m = self.scale or 1, ns.db.markers
 	local W, H = self.canvas:GetSize()
-	local n = 0
+	local n, rings = 0, 0
+	local useRing = m.indicator and m.style ~= "dot" and not self.safeLook
 	local team = self:IterateTeam()
 	local shown = {}
 	local centerShown = false
@@ -422,9 +457,10 @@ function Units:UpdateFallback()
 		n = n + 1
 		local t = self.pool[n]
 		if not t then
-			t = self.canvas:CreateTexture(nil, "OVERLAY")
+			t = self.luaLayer:CreateTexture(nil, "OVERLAY")
 			self.pool[n] = t
 		end
+		t:SetDrawLayer("OVERLAY", isPlayer and 6 or 1) -- you on top
 		local cfg = ns.MapConfig.Current()
 		local size = (isPlayer and playerSize or m.size * (cfg and cfg.teammateScale or 1)) / s
 		t:SetAtlas(look.asset)
@@ -434,10 +470,24 @@ function Units:UpdateFallback()
 		t:ClearAllPoints()
 		t:SetPoint("CENTER", self.canvas, "TOPLEFT", x * W, -y * H)
 		t:Show()
+		if useRing and not isPlayer and look.ringR then
+			rings = rings + 1
+			local r = self.ringPool[rings]
+			if not r then
+				r = self.luaLayer:CreateTexture(nil, "ARTWORK")
+				self.ringPool[rings] = r
+			end
+			r:SetAtlas(Config.INDICATOR_RING)
+			r:SetSize(size * RING_SCALE, size * RING_SCALE)
+			r:SetVertexColor(look.ringR, look.ringG, look.ringB, look.a)
+			r:ClearAllPoints()
+			r:SetPoint("CENTER", t, "CENTER")
+			r:Show()
+		end
 		if isPlayer and not facing and m.playerCenter then
 			local c = self.centerTex
 			if not c then
-				c = self.canvas:CreateTexture(nil, "OVERLAY", nil, 7)
+				c = self.luaLayer:CreateTexture(nil, "OVERLAY", nil, 7)
 				self.centerTex = c
 			end
 			local cs = size * Config.PLAYER_CENTER_SCALE
@@ -455,6 +505,7 @@ function Units:UpdateFallback()
 	end
 	if ns.db.map.showPlayer then place("player", true) end
 	for i = n + 1, #self.pool do self.pool[i]:Hide() end
+	for i = rings + 1, #self.ringPool do self.ringPool[i]:Hide() end
 	if self.centerTex and not centerShown then self.centerTex:Hide() end
 	self.units, self.shown = team, shown
 end
@@ -475,7 +526,7 @@ function Units:OnUpdate(elapsed)
 		if not ok then self.lastError = tostring(err) end
 	end
 
-	if self.mode == "engine" then
+	if self:UsesEngine() then
 		if self.needsFull then
 			self.needsFull = false
 			local ok, err = pcall(self.RebuildEngine, self)
@@ -485,15 +536,16 @@ function Units:OnUpdate(elapsed)
 			self.sinceStatus = 0
 			pcall(self.CheckStatusChanges, self)
 		end
-		if self.sinceTooltip >= TOOLTIP_INTERVAL then
-			self.sinceTooltip = 0
-			self:UpdateTooltip()
-		end
 	elseif self.sinceOverlay >= m.overlayInterval or self.needsFull then
 		-- Fallback: reads positions itself at the overlay rate.
 		self.needsFull = false
 		local ok, err = pcall(self.UpdateFallback, self)
 		if not ok then self.lastError = tostring(err) end
+	end
+
+	if self.sinceTooltip >= TOOLTIP_INTERVAL and (self.upf or DemoOn()) then
+		self.sinceTooltip = 0
+		self:UpdateTooltip()
 	end
 
 	-- Names/portraits only cost anything when switched on and some position is readable.
@@ -538,25 +590,39 @@ function Units:SettingsChanged()
 	self:RequestFull()
 end
 
+-- The preview's teammates under the mouse (the client does this for real ones).
+function Units:DemoMouseOver()
+	local list = {}
+	local MapFrame = ns.MapFrame
+	local cx, cy = MapFrame:CursorInViewport()
+	local reach = ns.db.markers.size / 2 + 1
+	for _, unit in ipairs(self.shown or {}) do
+		local vx, vy = MapFrame:NormToViewport(self:ReadPosition(unit))
+		if math.abs(vx - cx) <= reach and math.abs(vy - cy) <= reach then list[#list + 1] = unit end
+	end
+	return list
+end
+
 function Units:UpdateTooltip()
 	local upf, vp = self.upf, ns.MapFrame.viewport
+	local demo = DemoOn()
 	local function release()
 		if self.tooltipOwned and GameTooltip:GetOwner() == vp then GameTooltip:Hide() end
 		self.tooltipOwned = false
 	end
-	if ns.db.markers.names == "hidden" or not (upf and upf:IsVisible() and vp:IsMouseOver()) then
+	if ns.db.markers.names == "hidden" or not ((demo or (upf and upf:IsVisible())) and vp:IsMouseOver()) then
 		release()
 		return
 	end
 	local ok = pcall(function()
-		local units = { upf:GetMouseOverUnits() }
+		local units = demo and self:DemoMouseOver() or { upf:GetMouseOverUnits() }
 		local shown = 0
 		for _, unit in ipairs(units) do
 			if unit ~= "player" then
 				if shown == 0 then GameTooltip:SetOwner(vp, "ANCHOR_CURSOR_RIGHT") end
 				local r, g, b = ClassRGB(ClassOf(unit))
 				local status = StatusOf(unit)
-				GameTooltip:AddLine(UnitName(unit), r or 1, g or 1, b or 1) -- name may be secret; the tooltip can display it
+				GameTooltip:AddLine(NameOf(unit), r or 1, g or 1, b or 1) -- name may be secret; the tooltip can display it
 				if status ~= "alive" then
 					GameTooltip:AddLine(status == "dead" and (DEAD or "Dead") or "Offline", 0.6, 0.6, 0.6)
 				end
@@ -579,6 +645,15 @@ function Units:StatusText()
 	local count = #(self.units or {})
 	local m = ns.db.markers
 	local parts = {}
+	if DemoOn() then
+		-- The demo can show names and portraits a real match may not: say so when
+		-- the last match's check found every position hidden.
+		local last = ns.db.lastProbe
+		if self:OverlayWanted() and last and (last.total or 0) > 0 and last.readable == 0 then
+			return "|cffffd100" .. (m.style == "portrait" and "Portraits" or "Names") .. " were hidden by the game last match|r"
+		end
+		return count .. " demo teammates"
+	end
 	if self.mode == "engine" then
 		if self.hiddenByMap then
 			return "|cffe2553dThe client hides group markers on this map|r"
@@ -614,6 +689,7 @@ function Units:Clear()
 		pcall(upf.FinalizeUnits, upf)
 	end
 	for _, t in ipairs(self.pool) do t:Hide() end
+	for _, t in ipairs(self.ringPool) do t:Hide() end
 	if self.centerTex then self.centerTex:Hide() end
 	self.mapID = nil
 	self:UpdateOverlay()

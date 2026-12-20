@@ -260,6 +260,17 @@ end
 function Carriers:Update()
 	if not self.shown or not ns.Flags or not self.holder:IsShown() then return end
 	local Flags = ns.Flags
+	if ns.Demo and ns.Demo.On() then
+		-- The preview: names and health for show, the macros stay as they are.
+		for side, info in pairs({ efc = { "|cffff6050EFC|r", 0.45 }, fc = { "|cff60a0ffFC|r", 0.8 } }) do
+			local b, name = self[side], Flags:Carrier(side)
+			b.label:SetText(info[1] .. " " .. (name or "|cff999999none|r"))
+			b.bar:SetMinMaxValues(0, 1)
+			b.bar:SetValue(name and info[2] or 0)
+			b.pct:SetText(name and string.format("%d%%", info[2] * 100) or "")
+		end
+		return
+	end
 	local enemyUnit, friendUnit = self:ArenaUnits()
 	self.enemyUnit = enemyUnit
 	-- EFC

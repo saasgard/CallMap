@@ -1,6 +1,10 @@
 # CallMap 1.0.3
 
-- Fixed a Lua error from the game's health and mana bars ("attempt to compare a secret number value, execution tainted by 'CallMap'"). It came when you changed Status Text in the game's options after looking at CallMap's settings. CallMap's settings pages now use their own controls, so they look a little different. The settings are the same and yours are kept.
+- CallMap has its own settings window. Open it with `/cm options`, or with the button under Esc > Options > AddOns > CallMap. The settings are sorted again: Battlegrounds, Window, Players, Bases and flags, Buttons, Chat. Yours are kept.
+- The preview now has a made-up match in it: teammates (some dead or offline), bases under attack with timers, flag carriers and an estimated winner. It opens beside the settings window when you are on a page that changes how the map looks, so you see each change right away. Pick the battleground at the bottom of the window, or turn it off there.
+- "Lock window" in the settings updates the L in the title bar and the resize corner at once.
+- Button positions count only the buttons that exist. The settings for EFC and HELP FC are gone, because no battleground shows those two buttons any more. So is the capture time setting: every battleground uses its own.
+- Fixed a Lua error from the game's health and mana bars ("attempt to compare a secret number value, execution tainted by 'CallMap'"). It came when you changed Status Text in the game's options after looking at CallMap's settings. CallMap's settings now use their own controls, so they look different.
 - The Alterac Valley preview shows the full map instead of the bare base picture. So does a match on a character that has not explored the valley yet.
 - Pressing a preview button again closes the preview. Before, it left the window open with "Not in a battleground".
 - The short command is now `/cm`, and the help text uses it. `/callmap` and the old `/bgqc` still work.

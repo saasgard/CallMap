@@ -40,8 +40,7 @@ Settings = setmetatable({
   RegisterCanvasLayoutCategory = function(f, n) id = id + 1; return { ID = id, frame = f, name = n } end,
   RegisterAddOnCategory = function(c) registered = c end,
   OpenToCategory = function(i) opened = i end,
-}, { __index = function(_, k) if k ~= "KEYBINDINGS_CATEGORY_ID" and k ~= "RegisterCanvasLayoutSubcategory" then error("Settings." .. k) end end })
-rawset(Settings, "RegisterCanvasLayoutSubcategory", function(p, f, n) id = id + 1; return { ID = id, frame = f, name = n } end)
+}, { __index = function(_, k) if k ~= "KEYBINDINGS_CATEGORY_ID" then error("Settings." .. k) end end })
 ns = {}
 function Load(src, name) assert(loadstring(src, name))("CallMap", ns) end
 ''')
@@ -56,7 +55,7 @@ for line in (ROOT / 'CallMap.toc').read_text().splitlines():
 
 load('Util.lua'); load('Config.lua')
 lua.execute(r'''
-ns.MapConfig = { list = { { id = "ArathiBasin", title = "Arathi Basin", short = "ab" }, { id = "AlteracValley", title = "Alterac Valley", short = "av" } } }
+ns.MapConfig = { UsesCall = function() return true end, list = { { id = "ArathiBasin", title = "Arathi Basin", short = "ab" }, { id = "AlteracValley", title = "Alterac Valley", short = "av" } } }
 ns.Callouts = { CHANNELS = { INSTANCE_CHAT = "Instance", auto = "Auto", RAID = "Raid", PARTY = "Party" } }
 ns.MapFrame = { frame = UIParent, IsShown = function() end, SetShown = function() end, StartMoveHint = function() end }
 applied = 0
@@ -68,7 +67,7 @@ lua.execute(r'''
 local O = ns.Options
 O:Register()
 assert(O.error == nil, O.error)
-assert(registered and #O.allPages == 7)
+assert(registered and #O.allPages == 6)
 local function Under(f, root) while f do if f == root then return true end f = f.parent end end
 local clicks, slides, picks = 0, 0, 0
 for _, page in ipairs(O.allPages) do
@@ -108,7 +107,6 @@ for _, e in pairs(db.callouts.buttons) do assert(not used[e.order]); used[e.orde
 assert(applied > 50)
 local S = ns.OptionsWidgets.Snap
 assert(S(0.5 + 0.05 * 3 + 0.001, 0.5, 2, 0.05) == 0.65 and S(9, 1, 4, 0.25) == 4 and S(-1, 0, 5, 0.5) == 0)
-assert(O:Open("Map") and opened == O.pages.Map.ID and O:Open() and opened == O.category.ID)
 ''')
 # Map detail: AV is whole whether the client lists nothing, some or all of it.
 load('MapConfig.lua'); load('Maps/AlteracValley.lua'); load('MapFrame.lua')
@@ -138,14 +136,15 @@ ns.MapData = { InBattleground = function() return false end, GetInstance = funct
 for _, k in ipairs({ "Units", "Objectives", "Diagnostics", "BaseDetector", "Flags", "Score" }) do ns[k] = Stub() end
 ns.Callouts = { StatusText = function() end }
 C_Map = { GetMapInfo = function() end }
-ns.MapFrame = setmetatable({ SetShown = function(_, s) shown = s end, IsShown = function() return shown end,
+ns.MapFrame = setmetatable({ SetShown = function(_, s) shown = s; if not s then ns.Core:EndPreview() end end, IsShown = function() return shown end,
   SetMap = function(self, id) self.mapID = id or false; return id ~= nil end }, { __index = function() return function() end end })
 function Check(cmd, wantShown, wantMap)
   SlashCmdList.BGQUICKCALL(cmd)
   assert(shown == wantShown and ns.MapFrame.mapID == (wantMap or false), cmd .. ": " .. tostring(shown) .. " " .. tostring(ns.MapFrame.mapID))
 end
-function Hide() shown = false end
+function Hide() ns.MapFrame:SetShown(false) end
 ''')
+lua.execute('ns.Demo = { Start = function() end }; ns.Options = nil')
 load('Core.lua')
 lua.execute(r'''
 Check("preview av", true, "AlteracValley")

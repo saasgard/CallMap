@@ -1,12 +1,12 @@
--- CallMap: settings (Esc > Options > AddOns > CallMap, or /cm options).
+-- CallMap: the settings pages and what is on them.
 --
--- Pages: Battlegrounds, Map, Teammates, Buttons, Communication, General
--- (subcategories under "CallMap"). Each page is our own frame with our own
--- controls (OptionsWidgets.lua), registered as a canvas. Never use the game's
--- Settings controls (RegisterProxySetting, CreateCheckbox, CreateDropdown ...):
--- they taint the game's own settings, see the top of OptionsWidgets.lua.
+-- Pages: Battlegrounds, Window, Players, Bases and flags, Buttons, Chat. They are
+-- shown in our own window (OptionsWindow.lua, /cm options); the game's options
+-- only get a page with a button that opens it. Never use the game's Settings
+-- controls (RegisterProxySetting, CreateCheckbox, CreateDropdown ...): they taint
+-- the game's own settings, see the top of OptionsWidgets.lua.
 -- Every control reads and writes CallMapDB (SavedVariables), and every change
--- goes through Core.ApplyAll so it takes effect immediately.
+-- goes through Core.ApplyAll so it takes effect immediately, also in the preview.
 -- Free text (button labels, message format) is edited in a small window.
 local _, ns = ...
 local Util, Config = ns.Util, ns.Config
@@ -60,111 +60,14 @@ end
 
 -- Pages -----------------------------------------------------------------------------------
 
-local function BuildMap(cat)
-	Slider(cat, "window", "scale", "Map scale", 0.5, 2, 0.05, "Size of the whole map window.")
-	Slider(cat, "window", "zoom", "Map zoom", 1, 4, 0.25, "Also: mouse wheel or - / + on the map.")
-	Slider(cat, "map", "artAlpha", "Map transparency", 0.1, 1, 0.05, "Transparency of the map picture only. Markers stay solid.")
-	Checkbox(cat, "objectives", "labels", "Base names on hover", "Show a base, tower or graveyard name when the mouse is over its marker.")
-	Checkbox(cat, "objectives", "ownership", "Show base ownership", "Blue ours, red theirs. Off: all bases grey (the game's own icon still shows).")
-	Checkbox(cat, "objectives", "contested", "Show contested bases", "Dashed ring in the attacker's colour plus a countdown.")
-	Slider(cat, "objectives", "size", "Base marker size", 16, 48, 1)
-	Slider(cat, "objectives", "contestedSeconds", "Capture time (s) where it isn't known", 5, 300, 5, "Arathi Basin (60 s) and Alterac Valley (240 s) use their own. This is for other battlegrounds, such as Darkspear Islands.")
-	Checkbox(cat, "objectives", "flags", "Show flags (WSG, Darkspear)", "Drawn where the game reports each flag, with the game's own flag icon.")
-	Checkbox(cat, "objectives", "flagStatus", "Show flag carriers (WSG, Darkspear)", "Our flag / their flag line at the top of the map, read from the battleground announcements.")
-	Checkbox(cat, "map", "showPlayer", "Show my position", "Your own marker on the map.")
-	Checkbox(cat, "map", "showTeammates", "Show teammate positions")
-end
-
-local function BuildTeammates(cat)
-	Dropdown(cat, "markers", "style", "Teammate markers", Config.TEAM_STYLES, { "dot", "classicon", "portrait" },
-		"Dots and class icons are drawn by the game and always work. Portraits need teammate positions the game may hide in battlegrounds; then the class icon stays.")
-	Dropdown(cat, "markers", "names", "Teammate names", Config.NAME_MODES, { "always", "hover", "hidden" },
-		"Always-visible names need readable positions. When the game hides them, names show on mouseover instead.")
-	Checkbox(cat, "markers", "classColor", "Class-coloured dots", "Off: all dots use one colour (/cm marker color RRGGBB).")
-	Checkbox(cat, "markers", "indicator", "Class colour ring", "A class-coloured ring under class icons and portraits.")
-	Dropdown(cat, "markers", "shape", "Dot shape", { circle = "Filled circle", dot = "Dot in circle" }, { "circle", "dot" })
-	Slider(cat, "markers", "size", "Teammate marker size", 6, 30, 1)
-	Dropdown(cat, "markers", "playerStyle", "My marker", { arrow = "Yellow arrow (shows facing)", dot = "Dot like teammates" }, { "arrow", "dot" })
-	Checkbox(cat, "markers", "playerCenter", "Gold centre on my dot", "Marks your own dot with a gold centre so it stands out from teammates.")
-	Slider(cat, "markers", "playerSize", "My arrow size", 8, 40, 1, "Only for the arrow. The dot uses the teammate marker size.")
-	Dropdown(cat, "markers", "dead", "Dead teammates", Config.STATUS_LOOKS, { "normal", "dim", "fade", "grey", "hide" })
-	Dropdown(cat, "markers", "offline", "Disconnected teammates", Config.STATUS_LOOKS, { "normal", "dim", "fade", "grey", "hide" })
-end
-
-local POSITIONS = {}
-local POSITION_ORDER = {}
-for i = 1, #Config.CALLS do
-	POSITIONS[tostring(i)] = tostring(i)
-	POSITION_ORDER[i] = tostring(i)
-end
-
--- Moves a button to a position, swapping with whichever button held it.
-local function SetOrder(id, newPos)
-	local buttons = ns.db.callouts.buttons
-	local old = buttons[id].order
-	for otherId, e in pairs(buttons) do
-		if otherId ~= id and e.order == newPos then e.order = old end
-	end
-	buttons[id].order = newPos
-end
-Options.SetOrder = SetOrder
-
-local function BuildButtons(cat)
-	Checkbox(cat, "callouts", "enabled", "Show callout buttons under the map")
-	Checkbox(cat, "callouts", "dropdown", "Click a base on the map to call it")
-	Checkbox(cat, "callouts", "mapClicks", "Map clicks work in combat",
-		"Bases: the base menu opens in combat too. Warsong Gulch: click where the enemy flag carrier is to call \"[Enemy base] EFC\". While in combat the map can't be panned, zoomed or moved.")
-	Checkbox(cat, "callouts", "carriers", "Flag carrier row (WSG, Darkspear)",
-		"EFC and FC with health above the buttons. Click the EFC to target him, right-click to ping him. Right-click our FC to ping him (assist). Works in combat.")
-	Slider(cat, "callouts", "height", "Button size (height)", 16, 40, 1, "Width fills the bar.")
-	Slider(cat, "callouts", "spacing", "Button spacing", 0, 10, 1)
-	Button(cat, "Button labels", "Edit labels", function() Options:OpenTextEditor() end,
-		"Change the text on each button. The label is also the call in the message.")
-	Button(cat, "Keyboard shortcuts", "Set keys", function() Options:OpenKeybindings() end,
-		"Opens Keybindings > CallMap. A key press works like clicking the button.")
-	for _, call in ipairs(Config.CALLS) do
-		local id = call.id
-		Header(cat, Config.SayDefault(call) .. (call.note and " (flag battlegrounds)" or ""))
-		local function Cfg() return ns.db.callouts.buttons[id] end
-		cat:Checkbox("Show " .. Config.SayDefault(call),
-			function() return Cfg().enabled end, Applying(function(v) Cfg().enabled = v end))
-		cat:Dropdown("Position", Choices(POSITIONS, POSITION_ORDER),
-			function() return tostring(Cfg().order) end, Applying(function(v) SetOrder(id, tonumber(v)) end),
-			"1 = leftmost. Picking a taken position swaps the two buttons.")
-		cat:Dropdown("Colour", Choices(Config.BUTTON_COLORS, Config.BUTTON_COLOR_ORDER),
-			function() return Cfg().color end, Applying(function(v) Cfg().color = v end))
-	end
-end
-
-local function BuildCommunication(cat)
-	Dropdown(cat, "callouts", "channel", "Chat channel", ns.Callouts.CHANNELS, { "INSTANCE_CHAT", "auto", "RAID", "PARTY" })
-	Button(cat, "Message format", "Edit format", function() Options:OpenTextEditor() end,
-		"Default [{base}] {call}. {base} = base name, {call} = button label.")
-	Slider(cat, "callouts", "cooldown", "Cooldown between callouts (s)", 0, 15, 0.5, "Anti-spam: clicks during the cooldown send nothing.")
-	Checkbox(cat, "callouts", "soundSent", "Sound when my callout is sent")
-	Checkbox(cat, "callouts", "soundError", "Sound when a callout cannot be sent")
-	Checkbox(cat, "callouts", "soundIncoming", "Sound when a teammate calls INC", "Only when the game lets addons read chat text.")
-	Checkbox(cat, "callouts", "showLast", "Show last callout under the map")
-	Slider(cat, "callouts", "lastSeconds", "Show it for (s)", 10, 600, 10)
-end
-
--- Where the map opens: its own page so it is easy to find (Skeide, 2026-12-17).
-local function BuildBattlegrounds(cat)
-	Checkbox(cat, "behaviour", "autoShow", "Open the map in battlegrounds", "Off: it never opens by itself. /cm show still opens it.")
-	Header(cat, "Battlegrounds")
-	-- One box per battleground: untick to keep the map closed there.
-	for _, cfg in ipairs(ns.MapConfig.list) do
-		local id = cfg.id
-		cat:Checkbox(cfg.title,
-			function() return not ns.db.behaviour.skipMaps[id] end,
-			Applying(function(v) ns.db.behaviour.skipMaps[id] = (not v) or nil end),
-			"Off: the map stays closed in " .. cfg.title .. ". /cm show still opens it.")
-	end
-	Header(cat, "Outside")
-	Checkbox(cat, "behaviour", "hideOutside", "Hide outside battlegrounds", "Closes the map when you leave. /cm show still opens it anywhere.")
-end
-
-local function BuildGeneral(cat)
+local function BuildWindow(cat)
+	Header(cat, "Size and look")
+	Slider(cat, "window", "scale", "Window size", 0.5, 2, 0.05, "Makes the whole map window bigger or smaller. The corner grip changes its shape.")
+	Slider(cat, "window", "zoom", "Map zoom", 1, 4, 0.25, "Kept for each battleground. Also: mouse wheel or - / + on the map.")
+	Slider(cat, "window", "textSize", "Text size", 9, 18, 1, "All text in the window: flag line, buttons, names, title.")
+	Slider(cat, "window", "alpha", "Window opacity", 0.2, 1, 0.05, "The whole window, markers and buttons too.")
+	Slider(cat, "map", "artAlpha", "Map picture opacity", 0.1, 1, 0.05, "The map picture only. Markers stay solid.")
+	Header(cat, "Position")
 	Button(cat, "Move window", "Move", function() ns.MapFrame:StartMoveHint() end, "Opens and unlocks the map; drag its title bar.")
 	Checkbox(cat, "window", "locked", "Lock window", "No moving or resizing.")
 	cat:Checkbox("Remember window position",
@@ -183,85 +86,173 @@ local function BuildGeneral(cat)
 				end
 			end
 		end), "Off: the window starts in the default place each session.")
-	Slider(cat, "window", "alpha", "Window transparency", 0.2, 1, 0.05)
-	Checkbox(cat, "window", "queueTimer", "Join popup timer", "When a battleground queue pops: \"Enter in 0:32\" under the popup, the time the game gives you to enter.")
-	Checkbox(cat, "window", "estimate", "Estimated winner", "Arathi Basin and Darkspear Islands: \"Win ~3:40\" or \"Loss ~3:40\" in the title, from the score display and how fast each team is gaining.")
-	Slider(cat, "window", "textSize", "Text size", 9, 18, 1, "Size of all text in the window: flag line, buttons, names, title.")
+end
+
+local function BuildPlayers(cat)
+	Header(cat, "You")
+	Checkbox(cat, "map", "showPlayer", "Show me on the map")
+	Dropdown(cat, "markers", "playerStyle", "My marker", { arrow = "Yellow arrow (shows facing)", dot = "Dot like teammates" }, { "arrow", "dot" })
+	Slider(cat, "markers", "playerSize", "My arrow size", 8, 40, 1, "Only for the arrow. The dot uses the teammate marker size.")
+	Checkbox(cat, "markers", "playerCenter", "Gold centre on my dot", "Only for the dot: a gold centre, so it stands out from teammates.")
+	Header(cat, "Teammates")
+	Checkbox(cat, "map", "showTeammates", "Show teammates on the map")
+	Dropdown(cat, "markers", "style", "Teammate markers", Config.TEAM_STYLES, { "dot", "classicon", "portrait" },
+		"Dots and class icons are drawn by the game and always work. Portraits need teammate positions the game may hide in battlegrounds; then the class icon stays.")
+	Slider(cat, "markers", "size", "Teammate marker size", 6, 30, 1, "In Alterac Valley they are drawn at 70% of this.")
+	Dropdown(cat, "markers", "shape", "Dot shape", { circle = "Filled circle", dot = "Dot in circle" }, { "circle", "dot" }, "Only for dots.")
+	Checkbox(cat, "markers", "classColor", "Class-coloured dots", "Off: all dots use one colour (/cm marker color RRGGBB).")
+	Checkbox(cat, "markers", "indicator", "Class colour ring", "Only for class icons and portraits: a class-coloured ring around them.")
+	Dropdown(cat, "markers", "names", "Teammate names", Config.NAME_MODES, { "always", "hover", "hidden" },
+		"Always-visible names need readable positions. When the game hides them, names show on mouseover instead.")
+	Dropdown(cat, "markers", "dead", "Dead teammates", Config.STATUS_LOOKS, { "normal", "dim", "fade", "grey", "hide" })
+	Dropdown(cat, "markers", "offline", "Disconnected teammates", Config.STATUS_LOOKS, { "normal", "dim", "fade", "grey", "hide" })
+end
+
+local function BuildBases(cat)
+	Header(cat, "Bases")
+	Slider(cat, "objectives", "size", "Base marker size", 16, 48, 1, "In Alterac Valley they are drawn at 65% of this.")
+	Checkbox(cat, "objectives", "labels", "Base names on hover", "Show a base, tower or graveyard name when the mouse is over its marker.")
+	Checkbox(cat, "objectives", "ownership", "Show base ownership", "Blue ours, red theirs. Off: all bases grey (the game's own icon still shows).")
+	Checkbox(cat, "objectives", "contested", "Show contested bases", "Ring in the attacker's colour plus a countdown. Needs base ownership on.")
+	Header(cat, "Flags (Warsong Gulch, Darkspear Islands)")
+	Checkbox(cat, "objectives", "flags", "Show flags on the map", "Drawn where the game reports each flag, with the game's own flag icon.")
+	Checkbox(cat, "objectives", "flagStatus", "Show flag carriers at the top", "The EFC / FC line at the top of the map, read from the battleground announcements.")
+	Header(cat, "Where you are")
 	Checkbox(cat, "detection", "enabled", "Detect which base I'm at",
 		"Map position when the game gives it, otherwise the area name. Right-click a base to set it by hand.")
-	Slider(cat, "detection", "radius", "Detection radius (yards, 0 = map default)", 0, 120, 5)
-	Slider(cat, "detection", "enterDelay", "Seconds before a new base is shown", 0, 5, 0.5)
-	Button(cat, "Reset settings", "Reset all", function() StaticPopup_Show("BGQUICKCALL_RESET") end,
-		"Every setting back to default. Learned base positions are kept.")
+	Slider(cat, "detection", "radius", "Detection radius (yards)", 0, 120, 5, "0 = the battleground's own.")
+	Slider(cat, "detection", "enterDelay", "Seconds before a new base shows", 0, 5, 0.5)
+end
+
+-- EFC and HELP FC are in no battleground's bar now: nothing to set for them.
+local function UsedAnywhere(id)
+	for _, cfg in ipairs(ns.MapConfig.list) do
+		if ns.MapConfig.UsesCall(cfg, id) then return true end
+	end
+	return false
+end
+
+-- The buttons that exist somewhere, in their order. A position is a place in this list.
+local function InOrder()
+	local list, buttons = {}, ns.db.callouts.buttons
+	for _, call in ipairs(Config.CALLS) do
+		if UsedAnywhere(call.id) then list[#list + 1] = call.id end
+	end
+	table.sort(list, function(a, b) return buttons[a].order < buttons[b].order end)
+	return list
+end
+
+local function Position(id)
+	for i, other in ipairs(InOrder()) do if other == id then return i end end
+end
+
+-- Moves a button to a position, swapping with whichever button held it.
+local function SetPosition(id, pos)
+	local buttons, other = ns.db.callouts.buttons, InOrder()[pos]
+	if not other then return end
+	buttons[id].order, buttons[other].order = buttons[other].order, buttons[id].order
+end
+
+local function BuildButtons(cat)
+	Header(cat, "The bar")
+	Checkbox(cat, "callouts", "enabled", "Show callout buttons under the map")
+	Checkbox(cat, "callouts", "dropdown", "Click a base on the map to call it")
+	Checkbox(cat, "callouts", "mapClicks", "Map clicks work in combat",
+		"Bases: the base menu opens in combat too. Warsong Gulch: click where the enemy flag carrier is to call \"[Enemy base] EFC\". While in combat the map can't be panned, zoomed or moved.")
+	Checkbox(cat, "callouts", "carriers", "Flag carrier row (WSG, Darkspear)",
+		"EFC and FC with health above the buttons. Click the EFC to target him, right-click to ping him. Right-click our FC to ping him (assist). Works in combat.")
+	Checkbox(cat, "callouts", "showLast", "Show last callout under the map")
+	Slider(cat, "callouts", "lastSeconds", "Show it for (s)", 10, 600, 10)
+	Slider(cat, "callouts", "height", "Button size (height)", 16, 40, 1, "Width fills the bar.")
+	Slider(cat, "callouts", "spacing", "Button spacing", 0, 10, 1)
+	Button(cat, "Button labels", "Edit labels", function() Options:OpenTextEditor() end,
+		"Change the text on each button. The label is also the call in the message.")
+	Button(cat, "Keyboard shortcuts", "Set keys", function() Options:OpenKeybindings() end,
+		"Opens Keybindings > CallMap. A key press works like clicking the button.")
+	local positions = {}
+	for i = 1, #InOrder() do positions[i] = { value = i, text = tostring(i) } end
+	for _, call in ipairs(Config.CALLS) do if UsedAnywhere(call.id) then
+		local id = call.id
+		local where = id == "inc10" and " (Alterac Valley)" or ""
+		Header(cat, Config.SayDefault(call) .. where)
+		local function Cfg() return ns.db.callouts.buttons[id] end
+		cat:Checkbox("Show " .. Config.SayDefault(call),
+			function() return Cfg().enabled end, Applying(function(v) Cfg().enabled = v end))
+		cat:Dropdown("Position", positions,
+			function() return Position(id) end, Applying(function(v) SetPosition(id, v) end),
+			"1 is the leftmost; each row keeps this order. Picking a position swaps the two buttons.")
+		cat:Dropdown("Colour", Choices(Config.BUTTON_COLORS, Config.BUTTON_COLOR_ORDER),
+			function() return Cfg().color end, Applying(function(v) Cfg().color = v end))
+	end end
+end
+
+local function BuildChat(cat)
+	Header(cat, "Message")
+	Dropdown(cat, "callouts", "channel", "Chat channel", ns.Callouts.CHANNELS, { "INSTANCE_CHAT", "auto", "RAID", "PARTY" })
+	Button(cat, "Message format", "Edit format", function() Options:OpenTextEditor() end,
+		"Default [{base}] {call}. {base} = base name, {call} = button label.")
+	Slider(cat, "callouts", "cooldown", "Cooldown between callouts (s)", 0, 15, 0.5, "Anti-spam: clicks during the cooldown send nothing.")
+	Header(cat, "Sounds")
+	Checkbox(cat, "callouts", "soundSent", "Sound when my callout is sent")
+	Checkbox(cat, "callouts", "soundError", "Sound when a callout cannot be sent")
+	Checkbox(cat, "callouts", "soundIncoming", "Sound when a teammate calls INC", "Only when the game lets addons read chat text.")
+end
+
+-- Where the map opens: its own page so it is easy to find (Skeide, 2026-12-17).
+local function BuildBattlegrounds(cat)
+	Checkbox(cat, "behaviour", "autoShow", "Open the map in battlegrounds", "Off: it never opens by itself. /cm show still opens it.")
+	Header(cat, "Open it in")
+	-- One box per battleground: untick to keep the map closed there.
+	for _, cfg in ipairs(ns.MapConfig.list) do
+		local id = cfg.id
+		cat:Checkbox(cfg.title,
+			function() return not ns.db.behaviour.skipMaps[id] end,
+			Applying(function(v) ns.db.behaviour.skipMaps[id] = (not v) or nil end),
+			"Off: the map stays closed in " .. cfg.title .. ". /cm show still opens it.")
+	end
+	Header(cat, "Outside")
+	Checkbox(cat, "behaviour", "hideOutside", "Hide outside battlegrounds", "Closes the map when you leave. /cm show still opens it anywhere.")
+	Header(cat, "Extras")
+	Checkbox(cat, "window", "queueTimer", "Join popup timer", "When a battleground queue pops: \"Enter in 0:32\" under the popup, the time the game gives you to enter.")
+	Checkbox(cat, "window", "estimate", "Estimated winner", "Arathi Basin and Darkspear Islands: \"Win ~3:40\" or \"Loss ~3:40\" in the title, from the score display and how fast each team is gaining.")
 end
 
 -- Registration ----------------------------------------------------------------------------
-
-local function BuildRoot(page)
-	Button(page, "Map window", "Show / hide", function() ns.MapFrame:SetShown(not ns.MapFrame:IsShown(), true) end)
-	for _, cfg in ipairs(ns.MapConfig.list) do
-		local short = cfg.short
-		Button(page, "Preview outside a battleground", cfg.title, function()
-			if SlashCmdList.BGQUICKCALL then SlashCmdList.BGQUICKCALL("preview " .. short) end
-		end, "Opens the map as you have it in that battleground: same size, zoom and place. Press again to close it.")
-	end
-end
 
 local function PageError(title, err)
 	Options.error = (Options.error or "") .. title .. ": " .. tostring(err) .. "\n"
 	Util.Print("settings page error:", title, tostring(err))
 end
 
+-- look: the page changes how the map looks, so it comes with the preview.
 function Options:Build()
 	local New = ns.OptionsWidgets.NewPage
-	local rootPage = New("CallMap", BuildRoot, PageError)
-	self.allPages = { rootPage }
-	local root = Settings.RegisterCanvasLayoutCategory(rootPage.frame, "CallMap")
-	self.pages = {}
-	for _, p in ipairs({
-		{ "Battlegrounds", BuildBattlegrounds }, { "Map", BuildMap }, { "Teammates", BuildTeammates }, { "Buttons", BuildButtons },
-		{ "Communication", BuildCommunication }, { "General", BuildGeneral },
+	self.allPages = {}
+	for i, p in ipairs({
+		{ "Battlegrounds", BuildBattlegrounds }, { "Window", BuildWindow, look = true }, { "Players", BuildPlayers, look = true },
+		{ "Bases and flags", BuildBases, look = true }, { "Buttons", BuildButtons, look = true }, { "Chat", BuildChat },
 	}) do
 		local page = New(p[1], p[2], PageError)
-		self.allPages[#self.allPages + 1] = page
-		self.pages[p[1]] = Settings.RegisterCanvasLayoutSubcategory(root, page.frame, p[1])
+		page.look = p.look
+		self.allPages[i] = page
 	end
-	Settings.RegisterAddOnCategory(root)
-	self.category = root
-
-	StaticPopupDialogs["BGQUICKCALL_RESET"] = {
-		text = "Reset all CallMap settings to their defaults?",
-		button1 = YES or "Yes",
-		button2 = NO or "No",
-		OnAccept = function() ns.Core.ResetSettings() end,
-		timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
-	}
+	if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
+		self.launcher = New("CallMap", self.BuildLauncher, PageError)
+		self.category = Settings.RegisterCanvasLayoutCategory(self.launcher.frame, "CallMap")
+		Settings.RegisterAddOnCategory(self.category)
+	end
 end
 
 function Options:Register()
-	if not (Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterCanvasLayoutSubcategory and Settings.RegisterAddOnCategory) then
-		self.error = "Settings API missing"
-		return
-	end
 	local ok, err = pcall(self.Build, self)
 	if not ok then self.error = tostring(err) end
 end
 
--- After a slash command or a reset: the open page shows the new values.
+-- After any change, a slash command or a reset: the open page shows the new values.
 function Options:Refresh()
 	for _, page in ipairs(self.allPages or {}) do
 		if page.frame:IsVisible() then page:Refresh() end
 	end
-end
-
-local function CategoryID(cat)
-	return cat and (cat.GetID and cat:GetID() or cat.ID)
-end
-
-function Options:Open(page)
-	local cat = page and self.pages and self.pages[page] or self.category
-	if not cat then return false end
-	return (pcall(Settings.OpenToCategory, CategoryID(cat)))
 end
 
 function Options:OpenKeybindings()

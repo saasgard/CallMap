@@ -181,6 +181,13 @@ local function Learn(cfgID, bases, rate)
 end
 
 function Score:Update()
+	if self.cfg and ns.Demo and ns.Demo.On() and ns.db.window.estimate ~= false then
+		self.estimate, self.max, self.teams = ns.Demo:Estimate()
+		self.teams = self.teams or { Alliance = {}, Horde = {} }
+		self.source = "demo"
+		self:Show()
+		return
+	end
 	if not (self.cfg and ns.Core.inBG and ns.db.window.estimate ~= false) then
 		if self.estimate then self.estimate = nil; self:Show() end
 		return
