@@ -24,6 +24,8 @@ ns.MapConfig = MapConfig
 	              with no map icon (WSG). empty = used when the subzone text is blank.
 	textureStates { [textureIndex] = { state, faction } } fixed icon table (AB only)
 	calls         call ids shown on the bar for this battleground (see Config.CALLS)
+	mapDetail     { [uiMapID] = overlays } the map's detail pieces, for maps whose base
+	              picture is bare (AV). Same fields as GetExploredMapTextures.
 	markerScale   marker size factor (AV has many objectives)
 	radius        default detection radius in yards
 	flags         true: draw flag positions and track flag carriers (WSG)

@@ -565,13 +565,34 @@ local function FileSize(px)
 	return size
 end
 
+-- The client's explored overlays, plus the ones the battleground's config knows
+-- (mapDetail) that it left out: it gives none for areas the character has not
+-- explored, and none were drawn in the preview (2026-12-20).
+function MapFrame:DetailOverlays(mapID)
+	local list, have = {}, {}
+	local api = C_MapExplorationInfo and C_MapExplorationInfo.GetExploredMapTextures
+	local ok, seen
+	if api then ok, seen = pcall(api, mapID) end
+	if ok and type(seen) == "table" then
+		for _, info in ipairs(seen) do
+			list[#list + 1] = info
+			local first = info.fileDataIDs and info.fileDataIDs[1]
+			if first then have[first] = true end
+		end
+	end
+	for _, cfg in ipairs(ns.MapConfig.list) do
+		for _, info in ipairs(cfg.mapDetail and cfg.mapDetail[mapID] or {}) do
+			if not have[info.fileDataIDs[1]] then list[#list + 1] = info end
+		end
+	end
+	return list
+end
+
 function MapFrame:DrawExplored(mapID)
 	self.explored = self.explored or {}
 	for _, t in ipairs(self.explored) do t:Hide() end
-	local api = C_MapExplorationInfo and C_MapExplorationInfo.GetExploredMapTextures
-	if not (api and mapID) then return end
-	local ok, list = pcall(api, mapID)
-	if not (ok and type(list) == "table") then return end
+	if not mapID then return end
+	local list = self:DetailOverlays(mapID)
 	local alpha = Util.Clamp(ns.db.map.artAlpha or 1, 0.1, 1)
 	local n = 0
 	for _, info in ipairs(list) do

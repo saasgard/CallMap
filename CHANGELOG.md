@@ -1,6 +1,7 @@
 # CallMap 1.0.3
 
 - Fixed a Lua error from the game's health and mana bars ("attempt to compare a secret number value, execution tainted by 'CallMap'"). It came when you changed Status Text in the game's options after looking at CallMap's settings. CallMap's settings pages now use their own controls, so they look a little different. The settings are the same and yours are kept.
+- The Alterac Valley preview shows the full map instead of the bare base picture. So does a match on a character that has not explored the valley yet.
 - The search box in the game's options no longer finds single CallMap settings.
 
 # CallMap 1.0.2

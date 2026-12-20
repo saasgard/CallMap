@@ -29,6 +29,17 @@ local textureStates = {
 	[1]  = { state = "neutral" },
 }
 
+-- The detail painted on the bare base picture: north, middle, south. From the
+-- client's WorldMapOverlay and WorldMapOverlayTile tables (1.60.1 and 1.60.2 the
+-- same). The other battleground maps have no such pieces.
+local mapDetail = {
+	[1459] = {
+		{ textureWidth = 288, textureHeight = 256, offsetX = 348, offsetY = 13, fileDataIDs = { 8097530, 8097531 } },
+		{ textureWidth = 320, textureHeight = 320, offsetX = 335, offsetY = 172, fileDataIDs = { 8097534, 8097535, 8097536, 8097537 } },
+		{ textureWidth = 256, textureHeight = 293, offsetX = 399, offsetY = 375, fileDataIDs = { 8097532, 8097533 } },
+	},
+}
+
 ns.MapConfig.Register({
 	id = "AlteracValley",
 	short = "av",
@@ -39,6 +50,7 @@ ns.MapConfig.Register({
 	instanceIDs = { [30] = true, [2197] = true },
 	instanceNames = { "Alterac Valley" },
 	mapIDs = { 1459, 91, 1537 },
+	mapDetail = mapDetail,
 	radius = 35,
 	textureStates = textureStates,
 	captureSeconds = 300, -- Forever: 5 minutes (Capping's Forever value; retail is 242)

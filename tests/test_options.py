@@ -110,4 +110,20 @@ local S = ns.OptionsWidgets.Snap
 assert(S(0.5 + 0.05 * 3 + 0.001, 0.5, 2, 0.05) == 0.65 and S(9, 1, 4, 0.25) == 4 and S(-1, 0, 5, 0.5) == 0)
 assert(O:Open("Map") and opened == O.pages.Map.ID and O:Open() and opened == O.category.ID)
 ''')
+# Map detail: AV is whole whether the client lists nothing, some or all of it.
+load('MapConfig.lua'); load('Maps/AlteracValley.lua'); load('MapFrame.lua')
+lua.execute(r'''
+local MF = ns.MapFrame
+MF.canvas = UIParent
+local function Drawn(list)
+  C_MapExplorationInfo = { GetExploredMapTextures = function() return list end }
+  MF.explored = nil
+  MF:DrawExplored(1459)
+  return #MF.explored
+end
+local av = ns.MapConfig.configs.AlteracValley.mapDetail[1459]
+assert(Drawn(nil) == 8 and Drawn({}) == 8 and Drawn({ av[2] }) == 8 and Drawn(av) == 8)
+MF.explored = nil; MF:DrawExplored(1461); assert(#MF.explored == 8) -- client's own list still drawn
+C_MapExplorationInfo = nil; MF.explored = nil; MF:DrawExplored(1461); assert(#MF.explored == 0)
+''')
 print('ok')
