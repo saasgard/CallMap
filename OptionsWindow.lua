@@ -7,6 +7,7 @@
 -- beside this one with a made-up match in it (Demo.lua), so each change shows at
 -- once. In a battleground the live map takes that part.
 local _, ns = ...
+local L = ns.L
 local Util, Widgets, Options = ns.Util, ns.OptionsWidgets, ns.Options
 
 local W, H, TITLE_H, SIDE_W, FOOT_H = 760, 540, 30, 150, 40
@@ -53,7 +54,7 @@ function Options:CreateWindow()
 	title:SetScript("OnDragStop", function() w:StopMovingOrSizing() end)
 	local name = title:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 	name:SetPoint("LEFT", 12, 0)
-	name:SetText("CallMap settings")
+	name:SetText(L["CallMap settings"])
 	Widgets.TextButton(title, 22, 20, "x", function() w:Hide() end):SetPoint("RIGHT", -5, 0)
 
 	local side = CreateFrame("Frame", nil, w)
@@ -76,8 +77,8 @@ function Options:CreateWindow()
 		b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 		b.text:SetPoint("LEFT", 14, 0)
 		b.text:SetText(page.title)
-		b:SetScript("OnClick", function() Options:ShowPage(page.title) end)
-		self.tabs[page.title] = b
+		b:SetScript("OnClick", function() Options:ShowPage(page.id) end)
+		self.tabs[page.id] = b
 	end
 	-- Asks by turning into "Click again": no game popup.
 	self.resetButton = Widgets.TextButton(side, SIDE_W - 20, 22, "", function()
@@ -109,11 +110,11 @@ function Options:CreateWindow()
 	for _, cfg in ipairs(ns.MapConfig.list) do
 		Add(cfg.id, cfg.title, 124, function() Options:StartPreview(cfg) end)
 	end
-	Add("off", "Off", 60, function() Options:StopPreview() end)
+	Add("off", L["Off"], 60, function() Options:StopPreview() end)
 
 	w:SetScript("OnShow", function()
 		Options.previewOff = nil
-		Options:ShowPage(Options.page or Options.allPages[1].title)
+		Options:ShowPage(Options.page or Options.allPages[1].id)
 		Options:Place()
 	end)
 	w:SetScript("OnHide", function()
@@ -132,7 +133,7 @@ end
 
 function Options:ArmReset(on)
 	self.resetArmed = on or nil
-	self.resetButton.text:SetText(on and "Click again to reset" or "Reset all settings")
+	self.resetButton.text:SetText(on and L["Click again to reset"] or L["Reset all settings"])
 	if on then
 		self.resetButton.text:SetTextColor(1, 0.4, 0.3)
 		self.armedAt = GetTime()
@@ -143,16 +144,16 @@ function Options:ArmReset(on)
 	end
 end
 
-function Options:ShowPage(title)
+function Options:ShowPage(id)
 	local chosen
 	for _, page in ipairs(self.allPages) do
-		if page.title == title then chosen = page end
+		if page.id == id then chosen = page end
 	end
 	if not chosen then return end
-	self.page = title
+	self.page = id
 	for _, page in ipairs(self.allPages) do
 		if page ~= chosen then page.frame:Hide() end
-		Mark(self.tabs[page.title], page == chosen)
+		Mark(self.tabs[page.id], page == chosen)
 	end
 	chosen.frame:Show()
 	if chosen.look and not self.previewOff then self:AutoPreview() end
@@ -169,7 +170,7 @@ end
 
 function Options:StartPreview(cfg)
 	if ns.MapData.InBattleground() then return end
-	if Util.InCombat() then Util.Print("the preview can't be opened or closed in combat") return end
+	if Util.InCombat() then Util.Print(L["the preview can't be opened or closed in combat"]) return end
 	if not ns.Core.preview then
 		self.openedPreview = true
 		self.mapWasShown = ns.MapFrame:IsShown() and true or false
@@ -182,7 +183,7 @@ end
 
 function Options:StopPreview()
 	if not ns.Core.preview then return end
-	if Util.InCombat() then Util.Print("the preview can't be opened or closed in combat") return end
+	if Util.InCombat() then Util.Print(L["the preview can't be opened or closed in combat"]) return end
 	if self.openedPreview and self.mapWasShown then
 		ns.Core:EndPreview() -- the map was open before the preview: it stays open
 	else
@@ -199,7 +200,7 @@ end
 function Options:UpdateFooter()
 	if not self.window then return end
 	local live = ns.MapData.InBattleground()
-	self.footText:SetText(live and "You are in a battleground: changes show on the live map." or "Preview")
+	self.footText:SetText(live and L["You are in a battleground: changes show on the live map."] or L["Preview"])
 	local now = ns.Core.preview and ns.Core.previewCfg and ns.Core.previewCfg.id or "off"
 	for key, b in pairs(self.previewButtons) do
 		b:SetShown(not live)
@@ -243,11 +244,11 @@ end
 function Options:AskReset()
 	if not self:Open() then return end
 	self:ArmReset(true)
-	Util.Print("click \"Click again to reset\" in the settings window to reset every setting")
+	Util.Print(L["click \"Click again to reset\" in the settings window to reset every setting"])
 end
 
 -- The page in the game's own options.
 function Options.BuildLauncher(page)
-	page:Button("CallMap has its own settings window", "Open settings", function() Options:Open() end,
-		"Also: /cm options")
+	page:Button(L["CallMap has its own settings window"], L["Open settings"], function() Options:Open() end,
+		L["Also: /cm options"])
 end

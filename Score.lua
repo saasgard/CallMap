@@ -20,6 +20,7 @@
 -- widgets the base counts are matched against the map's own base colours; the
 -- double bar is assumed Alliance left, Horde right (Blizzard's layout).
 local _, ns = ...
+local L = ns.L
 local Util, MapData = ns.Util, ns.MapData
 
 local Score = {}
@@ -312,7 +313,7 @@ function Score:Show()
 	if self.gate and ns.MapFrame.frame and ns.Core and ns.Core.inBG then
 		local left = self.gate - GetTime()
 		if left > 0 then
-			ns.MapFrame:SetTitle("Gates open in " .. Util.FormatSeconds(math.ceil(left)))
+			ns.MapFrame:SetTitle(string.format(L["Gates open in %s"], Util.FormatSeconds(math.ceil(left))))
 			return
 		end
 	end
@@ -323,30 +324,34 @@ function Score:Show()
 	local mine = MapData.PlayerFaction()
 	-- Every second, so it visibly counts down between score ticks.
 	local secs = math.ceil(e.eta)
-	local text = string.format("%s ~%s", e.winner == mine and "|cff40d040Win|r" or "|cffe04040Loss|r",
+	local text = string.format("%s ~%s", e.winner == mine and ("|cff40d040" .. L["Win"] .. "|r") or ("|cffe04040" .. L["Loss"] .. "|r"),
 		Util.FormatSeconds(secs))
-	if not mine then text = string.format("%s ~%s", e.winner, Util.FormatSeconds(secs)) end
+	if not mine then text = string.format("%s ~%s", MapData.FactionName(e.winner), Util.FormatSeconds(secs)) end
 	ns.MapFrame:SetTitle(text)
 end
+
+-- Where a team's rate comes from, for the tooltip.
+local RATE_FROM = { done = L["done"], ["no bases"] = L["no bases"], ["scoring table"] = L["scoring table"],
+	ticks = L["ticks"], learned = L["learned"] }
 
 -- Tooltip lines for the title bar.
 function Score:Tooltip(tt)
 	if not self.cfg then return end
 	if not self.max then
-		tt:AddLine("Estimate: waiting for the score display", 0.7, 0.7, 0.7)
+		tt:AddLine(L["Estimate: waiting for the score display"], 0.7, 0.7, 0.7)
 		return
 	end
-	tt:AddLine(string.format("Estimate to %d (from the score display, %s)", self.max, self.source or "?"), 1, 0.82, 0)
+	tt:AddLine(string.format(L["Estimate to %d (from the score display, %s)"], self.max, self.source or "?"), 1, 0.82, 0)
 	for _, f in ipairs({ "Alliance", "Horde" }) do
 		local t = self.teams[f]
-		local rate = t.ppt and t.interval and string.format("%d per %.1fs", t.ppt, t.interval)
-			or t.rate and string.format("%.1f/s %s", t.rate, t.rateFrom or "") or "rate not known yet"
-		tt:AddLine(string.format("%s: %s, %s bases, %s%s", f, tostring(t.score or "?"), tostring(t.bases or "?"), rate,
-			t.eta and (", done in " .. Util.FormatSeconds(t.eta)) or ""), 0.85, 0.85, 0.85)
+		local rate = t.ppt and t.interval and string.format(L["%d per %.1fs"], t.ppt, t.interval)
+			or t.rate and string.format(L["%.1f/s %s"], t.rate, RATE_FROM[t.rateFrom] or "") or L["rate not known yet"]
+		tt:AddLine(string.format(L["%s: %s, %s bases, %s"], MapData.FactionName(f), tostring(t.score or "?"), tostring(t.bases or "?"), rate)
+			.. (t.eta and (", " .. string.format(L["done in %s"], Util.FormatSeconds(t.eta))) or ""), 0.85, 0.85, 0.85)
 	end
 	local e = self.estimate
 	if e and e.final then
-		tt:AddLine(string.format("Expected final: Alliance %d : %d Horde", e.final.Alliance, e.final.Horde), 1, 1, 1)
+		tt:AddLine(string.format(L["Expected final: Alliance %d : %d Horde"], e.final.Alliance, e.final.Horde), 1, 1, 1)
 	end
-	tt:AddLine("From the score ticks; right after a base flips, from rates seen before.", 0.6, 0.6, 0.6, true)
+	tt:AddLine(L["From the score ticks; right after a base flips, from rates seen before."], 0.6, 0.6, 0.6, true)
 end

@@ -5,6 +5,10 @@
 -- canvas anchor offset. Teammates are drawn on the canvas (they scale with it);
 -- objective markers live on an unscaled overlay so they keep a fixed screen size.
 local _, ns = ...
+local L = ns.L
+
+-- How your spot was found, for the title bar tooltip.
+local SOURCES = { position = L["position"], subzone = L["area name"], manual = L["picked by hand"], demo = L["preview"] }
 local Util, Config = ns.Util, ns.Config
 
 local MapFrame = {}
@@ -57,7 +61,7 @@ function MapFrame:StartMove()
 	if not f or self.moving then return end
 	if ns.db.window.locked then
 		if ns.Callouts and ns.Callouts.Flash then
-			ns.Callouts:Flash("Window is locked. Click L in the title bar to unlock it.", { 0.75, 0.75, 0.75 })
+			ns.Callouts:Flash(L["Window is locked. Click L in the title bar to unlock it."], { 0.75, 0.75, 0.75 })
 		end
 		return
 	end
@@ -156,7 +160,7 @@ function MapFrame:Create()
 	title:SetScript("OnEnter", function(t)
 		if not (ns.Score and ns.Score.cfg) then return end
 		GameTooltip:SetOwner(t, "ANCHOR_TOP")
-		GameTooltip:SetText("Estimated result")
+		GameTooltip:SetText(L["Estimated result"])
 		ns.Score:Tooltip(GameTooltip)
 		GameTooltip:Show()
 	end)
@@ -176,18 +180,18 @@ function MapFrame:Create()
 	ns.Util.Text(baseText, -1)
 	f.baseText = baseText
 
-	local close = TextButton(title, "x", "Close (|cffffffff/cm show|r to reopen)", function()
+	local close = TextButton(title, "x", L["Close (|cffffffff/cm show|r to reopen)"], function()
 		if Frozen() then return end -- the click areas would stay on screen, invisible
 		MapFrame:SetShown(false, true)
 	end)
 	close:SetPoint("RIGHT", -2, 0)
-	local lock = TextButton(title, "L", function() return ns.db.window.locked and "Unlock window" or "Lock window" end,
+	local lock = TextButton(title, "L", function() return ns.db.window.locked and L["Unlock window"] or L["Lock window"] end,
 		function() MapFrame:SetLocked(not ns.db.window.locked) end)
 	lock:SetPoint("RIGHT", close, "LEFT", -2, 0)
 	f.lockButton = lock
-	local zoomIn = TextButton(title, "+", "Zoom in (or mouse wheel on the map)", function() MapFrame:ZoomBy(ZOOM_STEP) end)
+	local zoomIn = TextButton(title, "+", L["Zoom in (or mouse wheel on the map)"], function() MapFrame:ZoomBy(ZOOM_STEP) end)
 	zoomIn:SetPoint("RIGHT", lock, "LEFT", -4, 0)
-	local zoomOut = TextButton(title, "-", "Zoom out", function() MapFrame:ZoomBy(-ZOOM_STEP) end)
+	local zoomOut = TextButton(title, "-", L["Zoom out"], function() MapFrame:ZoomBy(-ZOOM_STEP) end)
 	zoomOut:SetPoint("RIGHT", zoomIn, "LEFT", -2, 0)
 	baseText:SetPoint("RIGHT", zoomOut, "LEFT", -6, 0)
 	baseText:SetPoint("LEFT", label, "RIGHT", 8, 0)
@@ -202,10 +206,10 @@ function MapFrame:Create()
 	end)
 	baseButton:SetScript("OnEnter", function(btn)
 		GameTooltip:SetOwner(btn, "ANCHOR_BOTTOM")
-		GameTooltip:SetText("Where you are")
+		GameTooltip:SetText(L["Where you are"])
 		local _, source = ns.BaseDetector:Shown()
-		if source then GameTooltip:AddLine("From: " .. source, 0.7, 0.7, 0.7) end
-		GameTooltip:AddLine("Click to pick it by hand", 0.5, 0.8, 1)
+		if source then GameTooltip:AddLine(string.format(L["From: %s"], SOURCES[source] or source), 0.7, 0.7, 0.7) end
+		GameTooltip:AddLine(L["Click to pick it by hand"], 0.5, 0.8, 1)
 		GameTooltip:Show()
 	end)
 	baseButton:SetScript("OnLeave", GameTooltip_Hide)
@@ -262,7 +266,7 @@ function MapFrame:Create()
 	local empty = vp:CreateFontString(nil, "OVERLAY", "GameFontDisable")
 	empty:SetPoint("CENTER")
 	empty:SetWidth(220)
-	empty:SetText("No battleground map")
+	empty:SetText(L["No battleground map"])
 	self.emptyText = empty
 
 	-- Zoom with the mouse wheel, centred on the cursor.
@@ -422,7 +426,7 @@ function MapFrame:StartMoveHint()
 	end
 	t.hint:Show()
 	C_Timer.After(3, function() t.hint:Hide() end)
-	if ns.Util then ns.Util.Print("drag the highlighted title bar to move the map") end
+	if ns.Util then ns.Util.Print(L["drag the highlighted title bar to move the map"]) end
 end
 
 function MapFrame:RestorePosition()

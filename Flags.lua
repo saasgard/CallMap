@@ -11,6 +11,7 @@
 -- Carriers: from the battleground announcements (BGChat.lua). Shown in a line at
 -- the top of the map: "Our flag: EFC Name 0:42 | Their flag: FC Name".
 local _, ns = ...
+local L = ns.L
 local Util, Config, MapData = ns.Util, ns.Config, ns.MapData
 
 local Flags = {}
@@ -169,8 +170,8 @@ local function Marker(self, i)
 	m:EnableMouse(true)
 	m:SetScript("OnEnter", function(frame)
 		GameTooltip:SetOwner(frame, "ANCHOR_RIGHT")
-		GameTooltip:SetText("Flag")
-		GameTooltip:AddLine("Position and icon as reported by the game", 0.7, 0.7, 0.7, true)
+		GameTooltip:SetText(L["Flag"])
+		GameTooltip:AddLine(L["Position and icon as reported by the game"], 0.7, 0.7, 0.7, true)
 		GameTooltip:Show()
 	end)
 	m:SetScript("OnLeave", GameTooltip_Hide)
@@ -252,12 +253,14 @@ end
 
 -- One flag that is out, as { label, time }: the label may be cut short to
 -- fit its half of the line, the time never is.
+local EFC, FC = "|cffe2553d" .. L["EFC"] .. "|r", "|cff4c9aff" .. L["FC"] .. "|r"
+local DROPPED = " |cffffd100" .. L["dropped"] .. "|r"
 local function Describe(s, enemyHolds)
 	local ago = s.since and Util.FormatSeconds(GetTime() - s.since) or ""
 	if s.status == "carried" then
-		return { string.format("%s |cffffffff%s|r", enemyHolds and "|cffe2553dEFC|r" or "|cff4c9affFC|r", s.carrier or "?"), ago }
+		return { string.format("%s |cffffffff%s|r", enemyHolds and EFC or FC, s.carrier or "?"), ago }
 	elseif s.status == "dropped" then
-		return { (enemyHolds and "Our flag " or "Their flag ") .. "|cffffd100dropped|r", ago }
+		return { (enemyHolds and L["Our flag"] or L["Their flag"]) .. DROPPED, ago }
 	end
 end
 
@@ -278,15 +281,15 @@ function Flags:StripText()
 		local ago = s.since and Util.FormatSeconds(GetTime() - s.since) or ""
 		if s.status == "carried" then
 			local enemy = s.team and s.team ~= mine
-			return nil, { { string.format("Flag: %s |cffffffff%s|r", enemy and "|cffe2553dEFC|r" or "|cff4c9affFC|r", s.carrier or "?"), ago } }
+			return nil, { { string.format("%s: %s |cffffffff%s|r", L["Flag"], enemy and EFC or FC, s.carrier or "?"), ago } }
 		elseif s.status == "dropped" then
-			return nil, { { "Flag: |cffffd100dropped|r", ago } }
+			return nil, { { L["Flag"] .. ":" .. DROPPED, ago } }
 		elseif s.status == "respawn" then
 			local left = self:RespawnLeft(s)
-			if left then return "Flag back in " .. Util.FormatSeconds(math.ceil(left)) end
+			if left then return string.format(L["Flag back in %s"], Util.FormatSeconds(math.ceil(left))) end
 			-- Measured spread: it can take a few seconds longer.
 			local over = s.since and self.respawnSeconds and (GetTime() - s.since - self.respawnSeconds)
-			if over and over >= 0 and over < (self.respawnWindow or 0) then return "Flag back any second" end
+			if over and over >= 0 and over < (self.respawnWindow or 0) then return L["Flag back any second"] end
 			return nil
 		end
 		return nil
@@ -302,7 +305,7 @@ function Flags:StripText()
 	if #parts > 0 then return nil, parts end
 	-- After a capture: both flags come back after the respawn time.
 	local left = self:RespawnLeft(self.state[mine])
-	if left then return "Flags back in " .. Util.FormatSeconds(math.ceil(left)) end
+	if left then return string.format(L["Flags back in %s"], Util.FormatSeconds(math.ceil(left))) end
 	return nil
 end
 

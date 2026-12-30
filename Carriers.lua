@@ -17,6 +17,7 @@
 -- of combat, so they may lag in combat (Darkspear arena tokens excepted).
 -- Keys: Options > Keybindings > CallMap (Target EFC, Ping EFC, Ping FC).
 local _, ns = ...
+local L = ns.L
 local Util, MapData = ns.Util, ns.MapData
 
 local Carriers = {}
@@ -45,6 +46,8 @@ local function TargetFC(unit, name)
 	if name and not unit then m = m .. "\n/targetexact " .. name end
 	return m
 end
+local EFC, FC = "|cffff6050" .. L["EFC"] .. "|r", "|cff60a0ff" .. L["FC"] .. "|r"
+local NONE = "|cff999999" .. L["none"] .. "|r"
 local RED, BLUE = { 0.80, 0.22, 0.20 }, { 0.22, 0.48, 0.90 }
 
 local function Plain(v) return Util.Plain(v) end
@@ -135,10 +138,10 @@ function Carriers:Init(holder)
 	efc:SetAttribute("macrotext2", PING_EFC)
 	efc:SetScript("OnEnter", function(btn)
 		GameTooltip:SetOwner(btn, "ANCHOR_TOP")
-		GameTooltip:SetText("Enemy flag carrier")
-		GameTooltip:AddLine("Left-click: target him", 1, 1, 1)
-		GameTooltip:AddLine("Right-click: ping him for your team (attack)", 1, 1, 1)
-		GameTooltip:AddLine("Works in combat. Only while the game sees him.", 0.7, 0.7, 0.7, true)
+		GameTooltip:SetText(L["Enemy flag carrier"])
+		GameTooltip:AddLine(L["Left-click: target him"], 1, 1, 1)
+		GameTooltip:AddLine(L["Right-click: ping him for your team (attack)"], 1, 1, 1)
+		GameTooltip:AddLine(L["Works in combat. Only while the game sees him."], 0.7, 0.7, 0.7, true)
 		GameTooltip:Show()
 	end)
 	efc:SetScript("OnLeave", GameTooltip_Hide)
@@ -152,12 +155,12 @@ function Carriers:Init(holder)
 	fc:SetAttribute("macrotext2", PingFC(nil))
 	fc:SetScript("OnEnter", function(btn)
 		GameTooltip:SetOwner(btn, "ANCHOR_TOP")
-		GameTooltip:SetText("Our flag carrier")
-		local who = btn.targetName and ("Left-click: target " .. btn.targetName)
-			or (btn.hasCarrier and "Left-click: target him") or "Nobody carries their flag"
+		GameTooltip:SetText(L["Our flag carrier"])
+		local who = btn.targetName and string.format(L["Left-click: target %s"], btn.targetName)
+			or (btn.hasCarrier and L["Left-click: target him"]) or L["Nobody carries their flag"]
 		GameTooltip:AddLine(who, 1, 1, 1, true)
-		GameTooltip:AddLine("Right-click: ping him for your team (assist)", 1, 1, 1)
-		if Util.InCombat() then GameTooltip:AddLine("In combat: targets and pings who carried it when combat started", 0.7, 0.7, 0.7, true) end
+		GameTooltip:AddLine(L["Right-click: ping him for your team (assist)"], 1, 1, 1)
+		if Util.InCombat() then GameTooltip:AddLine(L["In combat: targets and pings who carried it when combat started"], 0.7, 0.7, 0.7, true) end
 		GameTooltip:Show()
 	end)
 	fc:SetScript("OnLeave", GameTooltip_Hide)
@@ -254,7 +257,7 @@ local function SetName(side, prefix, name, unit)
 		return
 	end
 	if unit and pcall(side.label.SetFormattedText, side.label, prefix .. " %s", (UnitName(unit))) then return end
-	side.label:SetText(prefix .. " |cff999999none|r")
+	side.label:SetText(prefix .. " " .. NONE)
 end
 
 function Carriers:Update()
@@ -262,9 +265,9 @@ function Carriers:Update()
 	local Flags = ns.Flags
 	if ns.Demo and ns.Demo.On() then
 		-- The preview: names and health for show, the macros stay as they are.
-		for side, info in pairs({ efc = { "|cffff6050EFC|r", 0.45 }, fc = { "|cff60a0ffFC|r", 0.8 } }) do
+		for side, info in pairs({ efc = { EFC, 0.45 }, fc = { FC, 0.8 } }) do
 			local b, name = self[side], Flags:Carrier(side)
-			b.label:SetText(info[1] .. " " .. (name or "|cff999999none|r"))
+			b.label:SetText(info[1] .. " " .. (name or NONE))
 			b.bar:SetMinMaxValues(0, 1)
 			b.bar:SetValue(name and info[2] or 0)
 			b.pct:SetText(name and string.format("%d%%", info[2] * 100) or "")
@@ -277,9 +280,9 @@ function Carriers:Update()
 	local efcName = Flags:Carrier("efc")
 	efcName = type(efcName) == "string" and Plain(efcName) or nil
 	if efcName or enemyUnit then
-		SetName(self.efc, "|cffff6050EFC|r", efcName, enemyUnit)
+		SetName(self.efc, EFC, efcName, enemyUnit)
 	else
-		self.efc.label:SetText("|cffff6050EFC|r |cff999999none|r")
+		self.efc.label:SetText(EFC .. " " .. NONE)
 	end
 	FillHealth(self.efc, enemyUnit)
 	-- FC
@@ -288,9 +291,9 @@ function Carriers:Update()
 	local fcUnit = GroupUnit(fcName) or friendUnit
 	self.fc.hasCarrier = (fcName or fcUnit) and true or nil
 	if fcName or fcUnit then
-		SetName(self.fc, "|cff60a0ffFC|r", fcName, fcUnit)
+		SetName(self.fc, FC, fcName, fcUnit)
 	else
-		self.fc.label:SetText("|cff60a0ffFC|r |cff999999none|r")
+		self.fc.label:SetText(FC .. " " .. NONE)
 	end
 	FillHealth(self.fc, fcUnit)
 	-- Target macro for our FC: only out of combat (game rule).
@@ -312,6 +315,6 @@ function Carriers:Update()
 end
 
 -- Key binding names (Bindings.xml).
-_G["BINDING_NAME_CLICK CallMapTargetEFC:LeftButton"] = "Target enemy flag carrier"
-_G["BINDING_NAME_CLICK CallMapPingEFC:LeftButton"] = "Ping enemy flag carrier (attack)"
-_G["BINDING_NAME_CLICK CallMapPingFC:LeftButton"] = "Ping our flag carrier (assist)"
+_G["BINDING_NAME_CLICK CallMapTargetEFC:LeftButton"] = L["Target enemy flag carrier"]
+_G["BINDING_NAME_CLICK CallMapPingEFC:LeftButton"] = L["Ping enemy flag carrier (attack)"]
+_G["BINDING_NAME_CLICK CallMapPingFC:LeftButton"] = L["Ping our flag carrier (assist)"]

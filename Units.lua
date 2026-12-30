@@ -22,6 +22,7 @@
 --    textures from the same probed positions. Units without readable positions
 --    are not drawn.
 local _, ns = ...
+local L = ns.L
 local Util, Config = ns.Util, ns.Config
 
 local Units = {}
@@ -624,7 +625,7 @@ function Units:UpdateTooltip()
 				local status = StatusOf(unit)
 				GameTooltip:AddLine(NameOf(unit), r or 1, g or 1, b or 1) -- name may be secret; the tooltip can display it
 				if status ~= "alive" then
-					GameTooltip:AddLine(status == "dead" and (DEAD or "Dead") or "Offline", 0.6, 0.6, 0.6)
+					GameTooltip:AddLine(status == "dead" and (DEAD or "Dead") or L["Offline"], 0.6, 0.6, 0.6)
 				end
 				shown = shown + 1
 			end
@@ -650,32 +651,35 @@ function Units:StatusText()
 		-- the last match's check found every position hidden.
 		local last = ns.db.lastProbe
 		if self:OverlayWanted() and last and (last.total or 0) > 0 and last.readable == 0 then
-			return "|cffffd100" .. (m.style == "portrait" and "Portraits" or "Names") .. " were hidden by the game last match|r"
+			return "|cffffd100" .. (m.style == "portrait" and L["Portraits were hidden by the game last match"]
+				or L["Names were hidden by the game last match"]) .. "|r"
 		end
-		return count .. " demo teammates"
+		return string.format(L["%d demo teammates"], count)
 	end
 	if self.mode == "engine" then
 		if self.hiddenByMap then
-			return "|cffe2553dThe client hides group markers on this map|r"
+			return "|cffe2553d" .. L["The client hides group markers on this map"] .. "|r"
 		end
-		parts[1] = count == 1 and "1 teammate" or (count .. " teammates")
+		parts[1] = count == 1 and L["1 teammate"] or string.format(L["%d teammates"], count)
 		if self.classHidden and (m.classColor or m.style ~= "dot" or m.indicator) then
-			parts[#parts + 1] = "|cff999999class hidden by client|r"
+			parts[#parts + 1] = "|cff999999" .. L["class hidden by client"] .. "|r"
 		end
-		if self.safeLook then parts[#parts + 1] = "|cffe2553dplain dots (client refused styled markers)|r" end
+		if self.safeLook then parts[#parts + 1] = "|cffe2553d" .. L["plain dots (client refused styled markers)"] .. "|r" end
 	else
 		local located = #(self.shown or {})
 		if located == 0 and not self.readable.player then
-			return "|cffe2553dPositions unavailable in this battleground|r"
+			return "|cffe2553d" .. L["Positions unavailable in this battleground"] .. "|r"
 		end
-		parts[1] = string.format("%d of %d teammates located", located, count)
+		parts[1] = string.format(L["%d of %d teammates located"], located, count)
 	end
 	if self:OverlayWanted() and self.probe and self.probe.total > 0 then
-		local what = m.style == "portrait" and "portraits" or "names"
+		local portraits = m.style == "portrait"
 		if self.probe.readable == 0 then
-			parts[#parts + 1] = "|cff999999" .. what .. " off: client hides positions|r"
+			parts[#parts + 1] = "|cff999999" .. (portraits and L["portraits off: client hides positions"]
+				or L["names off: client hides positions"]) .. "|r"
 		elseif self.probe.readable < self.probe.total then
-			parts[#parts + 1] = string.format("|cff999999%s for %d/%d|r", what, self.probe.readable, self.probe.total)
+			parts[#parts + 1] = "|cff999999" .. string.format(portraits and L["portraits for %d/%d"] or L["names for %d/%d"],
+				self.probe.readable, self.probe.total) .. "|r"
 		end
 	end
 	return table.concat(parts, "  ")

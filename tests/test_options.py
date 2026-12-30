@@ -53,7 +53,7 @@ for line in (ROOT / 'CallMap.toc').read_text().splitlines():
     if line and not line.startswith('#'):
         assert (ROOT / line.strip().replace('\\', '/')).exists(), line
 
-load('Util.lua'); load('Config.lua')
+load('Locales/Locale.lua'); load('Util.lua'); load('Config.lua')
 lua.execute(r'''
 ns.MapConfig = { UsesCall = function() return true end, list = { { id = "ArathiBasin", title = "Arathi Basin", short = "ab" }, { id = "AlteracValley", title = "Alterac Valley", short = "av" } } }
 ns.Callouts = { CHANNELS = { INSTANCE_CHAT = "Instance", auto = "Auto", RAID = "Raid", PARTY = "Party" } }

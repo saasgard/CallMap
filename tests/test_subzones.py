@@ -12,7 +12,7 @@ GetRealZoneText = function() return "Arathi Basin" end
 C_Map = { GetAreaInfo = function(id) return areas[id] end }
 function Load(src, name) assert(loadstring(src, name))("CallMap", ns) end
 ''')
-for f in ("Util.lua", "MapConfig.lua", "Maps/ArathiBasin.lua", "BaseDetector.lua"):
+for f in ("Locales/Locale.lua", "Util.lua", "MapConfig.lua", "Maps/ArathiBasin.lua", "BaseDetector.lua"):
     lua.globals().Load((ROOT / f).read_text(encoding="utf-8"), "@" + f)
 lua.execute(r'''
 local recs = {}

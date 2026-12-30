@@ -1,5 +1,6 @@
 -- CallMap: startup, battleground enter/leave handling, slash commands.
 local ADDON_NAME, ns = ...
+local L = ns.L
 local Util, Config, MapData = ns.Util, ns.Config, ns.MapData
 local MapFrame, Units, Objectives, Diagnostics = ns.MapFrame, ns.Units, ns.Objectives, ns.Diagnostics
 
@@ -53,7 +54,7 @@ function Core:StartPreview(cfg)
 	MapFrame:SetShown(true)
 	self:Evaluate()
 	if not MapFrame.mapID then
-		Util.Print("no " .. self.previewCfg.title .. " map found yet; it is remembered after you play one match there")
+		Util.Print(string.format(L["no %s map found yet; it is remembered after you play one match there"], self.previewCfg.title))
 	end
 end
 
@@ -120,13 +121,13 @@ end
 function Core:UpdateStatus()
 	if not MapFrame:IsShown() then return end
 	local parts = {}
-	if self.preview then parts[#parts + 1] = "|cffffd100Preview|r" end
+	if self.preview then parts[#parts + 1] = "|cffffd100" .. L["Preview"] .. "|r" end
 	if not MapFrame.mapID then
 		if self.inBG then
 			parts[#parts + 1] = (self.retries or 0) > RETRY_LIMIT
-				and "|cffe2553dMap not available for this battleground|r" or "Waiting for map..."
+				and ("|cffe2553d" .. L["Map not available for this battleground"] .. "|r") or L["Waiting for map..."]
 		else
-			parts[#parts + 1] = "Not in a battleground (|cffffffff/cm preview|r)"
+			parts[#parts + 1] = L["Not in a battleground (|cffffffff/cm preview|r)"]
 		end
 	else
 		-- Dead in a battleground: when the spirit healer's next wave comes.
@@ -150,7 +151,7 @@ function Core:ResText()
 	local ok, left = pcall(wave)
 	left = ok and Util.Plain(left) or nil
 	if type(left) == "number" and left > 0 then
-		return "|cffffd100Res in " .. Util.FormatSeconds(math.ceil(left)) .. "|r"
+		return "|cffffd100" .. string.format(L["Res in %s"], Util.FormatSeconds(math.ceil(left))) .. "|r"
 	end
 end
 
@@ -206,40 +207,40 @@ end
 -- Slash commands ----------------------------------------------------------------
 
 local HELP = {
-	"/cm options [battlegrounds | window | players | bases | buttons | chat] - settings",
-	"/cm keys - show keyboard shortcuts | /cm resetall - reset every setting",
-	"/cm show | hide - open or close the map",
-	"/cm lock | unlock - lock window position and size",
-	"/cm reset - reset window position, size and zoom",
-	"/cm preview [ab | wsg | av | di] - show a made-up match outside battlegrounds, again to close it",
-	"/cm marker dots | icons | portraits - teammate marker style",
-	"/cm marker circle | dot - shape of the dots",
-	"/cm marker size <6-30> - teammate marker size",
-	"/cm marker me dot | arrow - your own marker (dot like teammates, or facing arrow)",
-	"/cm marker player <8-40> - your arrow size",
-	"/cm marker class on | off - class colours for dots",
-	"/cm marker color <RRGGBB> - dot colour when class colours are off",
-	"/cm marker ring on | off - class-colour ring under icons/portraits",
-	"/cm names always | hover | hidden - teammate names",
-	"/cm dead normal | dim | fade | grey | hide - dead teammates",
-	"/cm offline normal | dim | fade | grey | hide - disconnected teammates",
-	"/cm labels on | off - base names",
-	"/cm basesize <16-48> - base marker size",
-	"/cm timer <seconds> - capture time used when the client gives none",
-	"/cm flags on | off - Warsong Gulch flags on the map | /cm carriers on | off - flag carrier line",
-	"/cm auto on | off - open/close automatically",
-	"/cm alpha <0.2-1> - window opacity",
-	"/cm base <name> | auto - say which base you are at (or right-click it on the map)",
-	"/cm detect on | off - automatic base detection",
-	"/cm radius <yards> | 0 - detection radius (0 = map default)",
-	"/cm delay <seconds> - how long a new base must hold before it shows",
-	"/cm buttons on | off - callout bar under the map",
-	"/cm buttonheight <16-40> | spacing <0-10> - callout button size",
-	"/cm format <text> - callout text, {base} and {call} (default: [{base}] {call})",
-	"/cm cooldown <0-15> - seconds between callouts",
-	"/cm channel auto | instance | raid | party - where callouts go",
-	"/cm bases - base positions from the client, your position, distances",
-	"/cm status | probe | poi | chat | learned | pos - diagnostics",
+	L["/cm options [battlegrounds | window | players | bases | buttons | chat] - settings"],
+	L["/cm keys - show keyboard shortcuts | /cm resetall - reset every setting"],
+	L["/cm show | hide - open or close the map"],
+	L["/cm lock | unlock - lock window position and size"],
+	L["/cm reset - reset window position, size and zoom"],
+	L["/cm preview [ab | wsg | av | di] - show a made-up match outside battlegrounds, again to close it"],
+	L["/cm marker dots | icons | portraits - teammate marker style"],
+	L["/cm marker circle | dot - shape of the dots"],
+	L["/cm marker size <6-30> - teammate marker size"],
+	L["/cm marker me dot | arrow - your own marker (dot like teammates, or facing arrow)"],
+	L["/cm marker player <8-40> - your arrow size"],
+	L["/cm marker class on | off - class colours for dots"],
+	L["/cm marker color <RRGGBB> - dot colour when class colours are off"],
+	L["/cm marker ring on | off - class-colour ring under icons/portraits"],
+	L["/cm names always | hover | hidden - teammate names"],
+	L["/cm dead normal | dim | fade | grey | hide - dead teammates"],
+	L["/cm offline normal | dim | fade | grey | hide - disconnected teammates"],
+	L["/cm labels on | off - base names"],
+	L["/cm basesize <16-48> - base marker size"],
+	L["/cm timer <seconds> - capture time used when the client gives none"],
+	L["/cm flags on | off - Warsong Gulch flags on the map | /cm carriers on | off - flag carrier line"],
+	L["/cm auto on | off - open/close automatically"],
+	L["/cm alpha <0.2-1> - window opacity"],
+	L["/cm base <name> | auto - say which base you are at (or right-click it on the map)"],
+	L["/cm detect on | off - automatic base detection"],
+	L["/cm radius <yards> | 0 - detection radius (0 = map default)"],
+	L["/cm delay <seconds> - how long a new base must hold before it shows"],
+	L["/cm buttons on | off - callout bar under the map"],
+	L["/cm buttonheight <16-40> | spacing <0-10> - callout button size"],
+	L["/cm format <text> - callout text, {base} and {call} (default: [{base}] {call})"],
+	L["/cm cooldown <0-15> - seconds between callouts"],
+	L["/cm channel auto | instance | raid | party - where callouts go"],
+	L["/cm bases - base positions from the client, your position, distances"],
+	L["/cm status | probe | poi | chat | learned | pos - diagnostics"],
 }
 
 local function OnOff(v)
@@ -270,7 +271,7 @@ function Core.ResetSettings()
 	Refresh()
 	-- The preview goes back to the battleground's own window size too.
 	if Core.preview and not Util.InCombat() then Core:StartPreview() end
-	Util.Print("all settings reset to defaults")
+	Util.Print(L["all settings reset to defaults"])
 end
 
 local STYLE_WORDS = { dots = "dot", dot_style = "dot", icons = "classicon", classicon = "classicon", portraits = "portrait", portrait = "portrait" }
@@ -294,7 +295,7 @@ local function Slash(msg)
 		MapFrame:SetShown(false, true)
 	elseif cmd == "lock" or cmd == "unlock" then
 		MapFrame:SetLocked(cmd == "lock")
-		Util.Print("window", cmd == "lock" and "locked" or "unlocked")
+		Util.Print(cmd == "lock" and L["window locked"] or L["window unlocked"])
 	elseif cmd == "reset" then
 		Config.ResetWindow()
 		MapFrame.sessionPoint, MapFrame.sessionPoints = nil, nil
@@ -302,11 +303,11 @@ local function Slash(msg)
 		MapFrame.zoom = 1
 		MapFrame:Layout()
 	elseif cmd == "preview" then
-		if MapData.InBattleground() then Util.Print("already in a battleground") return end
+		if MapData.InBattleground() then Util.Print(L["already in a battleground"]) return end
 		local cfg = a and ns.MapConfig.ByShort(a)
 		if a and not cfg then Util.Print("preview ab | wsg | av | di") return end
 		-- The window holds secure buttons, so it can't open or close in combat.
-		if Util.InCombat() then Util.Print("the preview can't be opened or closed in combat") return end
+		if Util.InCombat() then Util.Print(L["the preview can't be opened or closed in combat"]) return end
 		if Core.preview and MapFrame:IsShown() and (not cfg or cfg == Core.previewCfg) then
 			-- The same preview again: close it (Skeide, 2026-12-20).
 			MapFrame:SetShown(false, true)
@@ -335,13 +336,13 @@ local function Slash(msg)
 		local page = ({ battlegrounds = "Battlegrounds", bgs = "Battlegrounds", window = "Window", map = "Window", general = "Window",
 			players = "Players", teammates = "Players", bases = "Bases and flags", flags = "Bases and flags",
 			buttons = "Buttons", chat = "Chat", communication = "Chat" })[a or ""]
-		if not (ns.Options and ns.Options:Open(page)) then Util.Print("settings window unavailable; use /cm help") end
+		if not (ns.Options and ns.Options:Open(page)) then Util.Print(L["settings window unavailable; use /cm help"]) end
 	elseif cmd == "keys" then
 		for _, call in ipairs(Config.CALLS) do Util.Print(ns.Callouts.SayOf(call) .. ":", ns.Options.KeysFor(call.id)) end
 	elseif cmd == "resetall" then
 		ns.Options:AskReset()
 	elseif cmd == "base" then
-		if not ns.BaseDetector:SetManualByName(a) then Util.Print("no base matching", tostring(a)) end
+		if not ns.BaseDetector:SetManualByName(a) then Util.Print(L["no base matching"], tostring(a)) end
 	elseif cmd == "detect" and OnOff(a) ~= nil then
 		db.detection.enabled = OnOff(a)
 		if not db.detection.enabled then ns.BaseDetector.current = nil; ns.BaseDetector:Apply() end
@@ -363,9 +364,9 @@ local function Slash(msg)
 		local text = (msg or ""):match("^%s*%S+%s+(.+)$") -- keep the user's capitals
 		if text and text:find("{call}", 1, true) then
 			db.callouts.format = text
-			Util.Print("callout format:", text, "->", ns.Callouts:Format("Blacksmith", ns.Callouts.CALLS[4]))
+			Util.Print(L["callout format:"], text, "->", ns.Callouts:Format(L["Blacksmith"], ns.Callouts.CALLS[4]))
 		else
-			Util.Print("format must contain {call}, e.g. /cm format [{base}] {call}")
+			Util.Print(L["format must contain {call}, e.g. /cm format [{base}] {call}"])
 		end
 	elseif cmd == "bases" then
 		ns.BaseDetector:Report()

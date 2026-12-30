@@ -9,6 +9,7 @@
 -- correct this table in the match (MapData.Learn), so a wrong guess fixes itself.
 -- radius: starting value in yards, not a measured capture area.
 local _, ns = ...
+local L = ns.L
 
 local BLOCKS = { 16, 21, 26, 31, 36 } -- mine, lumber mill, blacksmith, farm, stables
 local STATES = {
@@ -26,7 +27,7 @@ end
 ns.MapConfig.Register({
 	id = "ArathiBasin",
 	short = "ab",
-	title = "Arathi Basin",
+	title = L["Arathi Basin"],
 	kind = "bases",
 	scoring = true, -- resources race: estimated winner in the title (Score.lua)
 	-- 529 original, 2107 remake, 1681 winter, 2177 comp stomp

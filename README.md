@@ -1,4 +1,4 @@
-# CallMap 1.0.4
+# CallMap 1.1.0
 **Battleground Map and Quick Calls** (formerly BG QuickCall)
 
 ## Upgrading from BG QuickCall
@@ -13,6 +13,11 @@ start with `/cm` or `/callmap`; the old `/bgqc` still works.
 Battleground map for WoW Forever 1.60.1 (interface 16001) with teammate
 markers, objective ownership, automatic "where am I" detection and one-click
 callouts ("[Blacksmith] 2 INC").
+
+## Translations
+
+All text is in `Locales\enUS.lua`. Copy that file to translate CallMap; the
+steps are at the top of it. Lines without a translation show in English.
 
 ## New in 0.7.3
 

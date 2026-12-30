@@ -18,6 +18,7 @@
 --
 -- Delivery is confirmed by the game echoing the message back on that channel.
 local _, ns = ...
+local L = ns.L
 local Util = ns.Util
 
 local Callouts = {}
@@ -53,10 +54,10 @@ local function Sound(kind)
 end
 
 Callouts.CHANNELS = {
-	auto = "Automatic (like Blizzard's quick chat)",
-	INSTANCE_CHAT = "Instance (/i)",
-	RAID = "Raid (/raid)",
-	PARTY = "Party (/p)",
+	auto = L["Automatic (like Blizzard's quick chat)"],
+	INSTANCE_CHAT = L["Instance (/i)"],
+	RAID = L["Raid (/raid)"],
+	PARTY = L["Party (/p)"],
 }
 
 local ECHO_EVENTS = {
@@ -68,6 +69,10 @@ local ECHO_TIMEOUT = 3
 local ARM_INTERVAL = 0.25
 local GREEN, RED, GREY, YELLOW = { 0.35, 0.85, 0.4 }, { 0.89, 0.33, 0.24 }, { 0.75, 0.75, 0.75 }, { 1, 0.82, 0 }
 local SLASH = { INSTANCE_CHAT = "/i ", RAID = "/raid ", PARTY = "/p " }
+
+-- Starts the reason of every call that is only shown, never sent (the preview).
+local NOT_SENT = L["Preview, not sent"]
+Callouts.NOT_SENT = NOT_SENT
 
 -- Message --------------------------------------------------------------------------
 
@@ -112,10 +117,10 @@ end
 
 -- What a click would send. Returns msg, channel, rec (sendable) or msg?, nil, rec?, reason.
 function Callouts:Plan(call, rec)
-	if not ButtonCfg(call).enabled then return nil, nil, nil, SayOf(call) .. " is turned off in settings" end
+	if not ButtonCfg(call).enabled then return nil, nil, nil, string.format(L["%s is turned off in settings"], SayOf(call)) end
 	local cfg = self:MapCfg()
 	if not ns.MapConfig.UsesCall(cfg, call.id) then
-		return nil, nil, nil, SayOf(call) .. " is not used in " .. (cfg.title or "this battleground")
+		return nil, nil, nil, string.format(L["%s is not used in %s"], SayOf(call), cfg.title)
 	end
 	local carrier
 	if not rec and (call.id == "efc" or call.id == "fc") and ns.Flags then
@@ -127,11 +132,11 @@ function Callouts:Plan(call, rec)
 	end
 	-- No base detected: the game's area name, so the bar still works (0.7.3).
 	rec = rec or ns.BaseDetector:Shown() or ns.BaseDetector:AreaFallback()
-	if not rec then return nil, nil, nil, "Where are you? Click the place name in the title bar, or right-click a base" end
+	if not rec then return nil, nil, nil, L["Where are you? Click the place name in the title bar, or right-click a base"] end
 	local msg = self:Format(ns.Objectives.CallName(rec), call, carrier)
-	if ns.Core.preview or not ns.MapData.InBattleground() then return msg, nil, rec, "Preview, not sent: " .. msg end
+	if ns.Core.preview or not ns.MapData.InBattleground() then return msg, nil, rec, NOT_SENT .. ": " .. msg end
 	local channel = self:ResolveChannel()
-	if not channel then return msg, nil, rec, "No battleground chat channel available" end
+	if not channel then return msg, nil, rec, L["No battleground chat channel available"] end
 	return msg, channel, rec
 end
 
@@ -161,14 +166,14 @@ function Callouts:Arm(ignoreCooldown)
 	for i, call in ipairs(self.CALLS) do
 		local msg, channel, rec, reason = self:Plan(call)
 		if cooling and channel then
-			channel, reason = nil, string.format("Wait %.1fs (anti-spam)", left)
+			channel, reason = nil, string.format(L["Wait %.1fs (anti-spam)"], left)
 		end
 		SetMacro(self.buttons[i], msg, channel, rec, reason)
 	end
 	self.armedRec = ns.BaseDetector:Shown() or ns.BaseDetector:AreaFallback()
 	if self.estButton then
 		local msg, channel, reason = self:EstimatePlan()
-		if cooling and channel then channel, reason = nil, string.format("Wait %.1fs (anti-spam)", left) end
+		if cooling and channel then channel, reason = nil, string.format(L["Wait %.1fs (anti-spam)"], left) end
 		SetMacro(self.estButton, msg, channel, nil, reason)
 	end
 end
@@ -177,18 +182,18 @@ end
 function Callouts:EstimatePlan()
 	local S = ns.Score
 	local e = S and S.estimate
-	if not e then return nil, nil, "No estimate yet" end
+	if not e then return nil, nil, L["No estimate yet"] end
 	local mine = ns.MapData.PlayerFaction()
-	if not mine then return nil, nil, "Your faction is not known" end
+	if not mine then return nil, nil, L["Your faction is not known"] end
 	local theirs = mine == "Alliance" and "Horde" or "Alliance"
 	local secs = e.eta > 120 and math.floor(e.eta / 10 + 0.5) * 10 or e.eta
-	local msg = string.format("Estimate: we %s in ~%s", e.winner == mine and "win" or "lose", Util.FormatSeconds(secs))
+	local msg = string.format(e.winner == mine and L["Estimate: we win in ~%s"] or L["Estimate: we lose in ~%s"], Util.FormatSeconds(secs))
 	local a, b = S.teams[mine].score, S.teams[theirs].score
-	if a and b then msg = msg .. string.format(" (%d vs %d)", a, b) end
-	if e.final then msg = msg .. string.format(", final ~%d-%d", e.final[mine], e.final[theirs]) end
-	if ns.Core.preview or not ns.MapData.InBattleground() then return msg, nil, "Preview, not sent: " .. msg end
+	if a and b then msg = msg .. " " .. string.format(L["(%d vs %d)"], a, b) end
+	if e.final then msg = msg .. ", " .. string.format(L["final ~%d-%d"], e.final[mine], e.final[theirs]) end
+	if ns.Core.preview or not ns.MapData.InBattleground() then return msg, nil, NOT_SENT .. ": " .. msg end
 	local channel = self:ResolveChannel()
-	if not channel then return msg, nil, "No battleground chat channel available" end
+	if not channel then return msg, nil, L["No battleground chat channel available"] end
 	return msg, channel
 end
 
@@ -197,21 +202,22 @@ end
 function Callouts:AfterClick(b)
 	local a = b.armed
 	if not a then
-		self:Flash(b.reason or "Not available", b.reason and b.reason:find("^Preview") and YELLOW or RED)
-		if not (b.reason and b.reason:find("^Preview")) then Sound("error") end
+		local preview = b.reason and b.reason:find(NOT_SENT, 1, true) == 1
+		self:Flash(b.reason or L["Not available"], preview and YELLOW or RED)
+		if not preview then Sound("error") end
 		return
 	end
 	local now = GetTime()
 	self:Record(a.text, a.channel, a.rec, "sent")
 	Sound("sent")
 	self.pending = { text = a.text, channel = a.channel, at = now }
-	self:Flash("Sent: " .. a.text, GREY)
+	self:Flash(string.format(L["Sent: %s"], a.text), GREY)
 	self:StartCooldown()
 	C_Timer.After(ECHO_TIMEOUT, function()
 		if self.pending and self.pending.at == now then
 			self.pending = nil
 			if ns.db.lastCallout then ns.db.lastCallout.state = "no echo" end
-			self:Flash("No echo from chat for: " .. a.text, YELLOW)
+			self:Flash(string.format(L["No echo from chat for: %s"], a.text), YELLOW)
 		end
 	end)
 end
@@ -237,7 +243,8 @@ end
 function Callouts:OnEcho(event, text)
 	local p = self.pending
 	-- A teammate's message that mentions INC: optional sound (only when the text is readable).
-	if type(text) == "string" and not Util.IsSecret(text) and text ~= self.recentText and text:upper():find("INC", 1, true) then
+	if type(text) == "string" and not Util.IsSecret(text) and text ~= self.recentText
+		and (text:upper():find("INC", 1, true) or text:find(L["INC"], 1, true)) then
 		Sound("incoming")
 	end
 	if not p or ECHO_EVENTS[event] ~= p.channel and not (p.channel == "RAID" and ECHO_EVENTS[event] == "INSTANCE_CHAT") then return end
@@ -246,7 +253,7 @@ function Callouts:OnEcho(event, text)
 	if Util.IsSecret(text) or text == p.text then
 		self.pending = nil
 		if ns.db.lastCallout then ns.db.lastCallout.state = "delivered" end
-		self:Flash("Delivered: " .. p.text, GREEN)
+		self:Flash(string.format(L["Delivered: %s"], p.text), GREEN)
 	end
 end
 
@@ -317,18 +324,18 @@ function Callouts:Init()
 		end)
 		b:SetScript("OnEnter", function(btn)
 			GameTooltip:SetOwner(btn, "ANCHOR_TOP")
-			GameTooltip:SetText(btn.armed and btn.armed.text or (btn.reason or "Not available"))
+			GameTooltip:SetText(btn.armed and btn.armed.text or (btn.reason or L["Not available"]))
 			local cid = btn.call and btn.call.id
 			if cid == "efc" or cid == "fc" then
 				local how = Callouts.carrierHow and Callouts.carrierHow[cid]
-				local where = how == "flag" and "where the flag is on the map"
-					or how == "teammate" and "where the carrier is on the map"
-					or how == "you" and "your location (you carry the flag)"
-					or "your location (carrier's spot not known)"
-				GameTooltip:AddLine("Place: " .. where, 0.7, 0.85, 1, true)
+				local where = how == "flag" and L["where the flag is on the map"]
+					or how == "teammate" and L["where the carrier is on the map"]
+					or how == "you" and L["your location (you carry the flag)"]
+					or L["your location (carrier's spot not known)"]
+				GameTooltip:AddLine(string.format(L["Place: %s"], where), 0.7, 0.85, 1, true)
 			end
 			if btn.armed and Util.InCombat() then
-				GameTooltip:AddLine("Fixed during combat", 0.7, 0.7, 0.7)
+				GameTooltip:AddLine(L["Fixed during combat"], 0.7, 0.7, 0.7)
 			end
 			GameTooltip:Show()
 		end)
@@ -351,10 +358,10 @@ function Callouts:Init()
 	end)
 	est:SetScript("OnEnter", function(btn)
 		GameTooltip:SetOwner(btn, "ANCHOR_TOP")
-		GameTooltip:SetText("Estimated result")
+		GameTooltip:SetText(L["Estimated result"])
 		if ns.Score then ns.Score:Tooltip(GameTooltip) end
-		GameTooltip:AddLine(btn.armed and ("Click to post: " .. btn.armed.text) or (btn.reason or "Nothing to post yet"), 0.5, 0.8, 1, true)
-		if btn.armed and Util.InCombat() then GameTooltip:AddLine("Fixed during combat: posts the estimate from when combat started", 0.7, 0.7, 0.7, true) end
+		GameTooltip:AddLine(btn.armed and string.format(L["Click to post: %s"], btn.armed.text) or (btn.reason or L["Nothing to post yet"]), 0.5, 0.8, 1, true)
+		if btn.armed and Util.InCombat() then GameTooltip:AddLine(L["Fixed during combat: posts the estimate from when combat started"], 0.7, 0.7, 0.7, true) end
 		GameTooltip:Show()
 	end)
 	est:SetScript("OnLeave", GameTooltip_Hide)
@@ -405,7 +412,7 @@ function Callouts:Init()
 			Callouts:BindKeys()
 		elseif a1 == ns.name then
 			Callouts.blocked = (Callouts.blocked or 0) + 1
-			Callouts:Flash("The game blocked an action from CallMap", RED)
+			Callouts:Flash(L["The game blocked an action from CallMap"], RED)
 		end
 	end)
 	self.driver = driver
@@ -619,7 +626,7 @@ function Callouts:CreateDropdown()
 	local t = CreateCallButton(menu, "CallMapMenuButton_timer", { id = "timer" })
 	t.bg:SetColorTexture(0.25, 0.25, 0.27, 0.95)
 	t.rgb = { 0.25, 0.25, 0.27 }
-	t.text:SetText("TIMER")
+	t.text:SetText(L["TIMER"])
 	t:SetScript("PostClick", function(btn, _, down)
 		if down then return end
 		Flash(btn)
@@ -633,9 +640,9 @@ end
 
 -- "[Farm] Horde caps in 0:42" for the base's capture countdown, or nil + why.
 function Callouts:TimerPlan(rec)
-	if not rec or rec.state ~= "contested" then return nil, nil, "Not under attack" end
+	if not rec or rec.state ~= "contested" then return nil, nil, L["Not under attack"] end
 	local left = ns.Objectives:SecondsLeft(rec)
-	if not left then return nil, nil, "Timer unknown (attack started before you arrived)" end
+	if not left then return nil, nil, L["Timer unknown (attack started before you arrived)"] end
 	-- The attacker: from the icon, else the team that didn't hold it before. When
 	-- neither is known (Alterac Valley icons often don't say), no team is named.
 	local who = rec.faction
@@ -646,16 +653,16 @@ function Callouts:TimerPlan(rec)
 	local msg
 	if ns.Core.mapConfig and ns.Core.mapConfig.shortTimer then
 		-- Alterac Valley: towers burn, everyone knows what the time means.
-		msg = string.format("[%s] in %s", name, time)
+		msg = string.format(L["[%s] in %s"], name, time)
 	elseif who then
-		msg = string.format("[%s] %s caps in %s", name, who, time)
+		msg = string.format(L["[%s] %s caps in %s"], name, ns.MapData.FactionName(who), time)
 	else
-		msg = string.format("[%s] capped in %s", name, time)
+		msg = string.format(L["[%s] capped in %s"], name, time)
 	end
-	if ns.Core.preview or not ns.MapData.InBattleground() then return msg, nil, "Preview, not sent: " .. msg end
+	if ns.Core.preview or not ns.MapData.InBattleground() then return msg, nil, NOT_SENT .. ": " .. msg end
 	local channel = self:ResolveChannel()
-	if not channel then return msg, nil, "No battleground chat channel available" end
-	if self:CooldownLeft() > 0 then return msg, nil, string.format("Wait %.1fs (anti-spam)", self:CooldownLeft()) end
+	if not channel then return msg, nil, L["No battleground chat channel available"] end
+	if self:CooldownLeft() > 0 then return msg, nil, string.format(L["Wait %.1fs (anti-spam)"], self:CooldownLeft()) end
 	return msg, channel
 end
 
@@ -667,7 +674,7 @@ function Callouts:ArmMenuTimer()
 	SetMacro(menu.timer, msg, channel, menu.rec, reason)
 	-- The button shows what it will post: "POST TIMER 3:58".
 	local left = ns.Objectives:SecondsLeft(menu.rec)
-	menu.timer.text:SetText(left and ("POST TIMER " .. Util.FormatSeconds(math.ceil(left))) or "TIMER")
+	menu.timer.text:SetText(left and string.format(L["POST TIMER %s"], Util.FormatSeconds(math.ceil(left))) or L["TIMER"])
 end
 
 function Callouts:CloseMenu()
@@ -719,7 +726,7 @@ function Callouts:OpenDropdown(marker)
 	if not (db.enabled and db.dropdown and marker.rec) then return end
 	if Util.InCombat() then
 		-- With map clicks on, the secure snippet already opened it (MapClicks.lua).
-		if ns.db.callouts.mapClicks == false then self:Flash("In combat: use the buttons under the map", GREY) end
+		if ns.db.callouts.mapClicks == false then self:Flash(L["In combat: use the buttons under the map"], GREY) end
 		return
 	end
 	local menu = self.menu
@@ -760,20 +767,22 @@ end
 
 -- Status line --------------------------------------------------------------------------
 
+local STATES = { sent = L["sent"], delivered = L["delivered"], ["no echo"] = L["no echo"] }
+
 function Callouts:StatusText()
 	local parts = {}
 	-- In combat the buttons keep the base they had when combat started.
 	if Util.InCombat() and ns.db.callouts.enabled then
 		local armed, now = self.armedRec, ns.BaseDetector:Shown() or ns.BaseDetector:AreaFallback()
 		if armed ~= now then
-			parts[#parts + 1] = "|cffffd100buttons call " .. (armed and armed.name or "nothing") .. " until combat ends|r"
+			parts[#parts + 1] = "|cffffd100" .. string.format(L["buttons call %s until combat ends"], armed and armed.name or L["nothing"]) .. "|r"
 		end
 	end
 	local last = ns.db.lastCallout
 	if ns.db.callouts.showLast and last and self.lastAt then
 		local ago = math.floor(GetTime() - self.lastAt)
 		if ago <= ns.db.callouts.lastSeconds then
-			parts[#parts + 1] = string.format("|cff999999last: %s, %ds ago (%s)|r", last.text, ago, last.state or "?")
+			parts[#parts + 1] = "|cff999999" .. string.format(L["last: %s, %ds ago (%s)"], last.text, ago, STATES[last.state] or "?") .. "|r"
 		end
 	end
 	if #parts > 0 then return table.concat(parts, "  ") end
@@ -782,11 +791,11 @@ end
 -- Key bindings (Bindings.xml): Options > Keybindings > CallMap.
 BINDING_HEADER_BGQUICKCALL = "CallMap"
 for _, call in ipairs(ns.Config.CALLS) do
-	_G["BINDING_NAME_BGQUICKCALL_" .. call.id:upper()] = "Callout: " .. ns.Config.SayDefault(call)
+	_G["BINDING_NAME_BGQUICKCALL_" .. call.id:upper()] = string.format(L["Callout: %s"], ns.Config.SayDefault(call))
 end
 -- Only reached when the key was bound during combat, before BindKeys could
 -- turn it into a secure click. Nothing is sent from here.
 function CallMap_Callout(id)
-	Callouts:Flash("New key binding: works once you are out of combat", YELLOW)
+	Callouts:Flash(L["New key binding: works once you are out of combat"], YELLOW)
 	Callouts:BindKeys()
 end

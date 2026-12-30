@@ -17,6 +17,7 @@
 -- only replaced by a closer base when that base is `switchMargin` yards closer.
 -- Leaving to "no base" needs `leaveDelay` seconds.
 local _, ns = ...
+local L = ns.L
 local Util, MapConfig = ns.Util, ns.MapConfig
 
 local Detector = {}
@@ -277,7 +278,7 @@ function Detector:Apply()
 	if rec then
 		text = ns.Objectives.CallName(rec)
 	elseif ns.MapFrame.mapID and ns.Core.inBG and (self.available == false or #ns.Objectives:AllRecs() > 0) then
-		text = "|cff999999where? click to pick|r"
+		text = "|cff999999" .. L["where? click to pick"] .. "|r"
 	end
 	ns.MapFrame:SetBaseText(text)
 	self.last = rec
@@ -318,11 +319,11 @@ function Detector:OpenMenu(owner)
 	if #list == 0 then return end
 	if MenuUtil and MenuUtil.CreateContextMenu then
 		MenuUtil.CreateContextMenu(owner, function(_, root)
-			root:CreateTitle("Where are you?")
-			root:CreateButton("Automatic", function() Detector:SetManualByName("auto") end)
+			root:CreateTitle(L["Where are you?"])
+			root:CreateButton(L["Automatic"], function() Detector:SetManualByName("auto") end)
 			for _, rec in ipairs(list) do
 				local call = ns.Objectives.CallName(rec)
-				local label = call .. (call ~= rec.name and (" (" .. rec.name .. ")") or "") .. ((Detector.manual == rec) and " (picked)" or "")
+				local label = call .. (call ~= rec.name and (" (" .. rec.name .. ")") or "") .. ((Detector.manual == rec) and (" " .. L["(picked)"]) or "")
 				root:CreateButton(label, function() Detector:SetManual(rec) end)
 			end
 		end)

@@ -13,11 +13,12 @@
 -- pick it once from the area menu (click the area text in the title bar) and
 -- the subzone text is learned as an alias.
 local _, ns = ...
+local L = ns.L
 
 ns.MapConfig.Register({
 	id = "WarsongGulch",
 	short = "wsg",
-	title = "Warsong Gulch",
+	title = L["Warsong Gulch"],
 	kind = "flags",
 	flagRespawn = 12, -- seconds after a capture before both flags are back (Capping)
 	window = { width = 240, height = 330, zoom = 1.6 }, -- the gulch runs north-south (Skeide kept this one)
@@ -43,8 +44,8 @@ ns.MapConfig.Register({
 		{ key = "mid" },
 	},
 	zones = {
-		{ key = "silverwing", name = "Silverwing Hold", faction = "Alliance", subzones = { "Silverwing Hold" } },
-		{ key = "mid",        name = "Mid",             empty = true, subzones = { "Warsong Gulch" } },
-		{ key = "warsong",    name = "Warsong Lumber Mill", faction = "Horde", subzones = { "Warsong Lumber Mill" } },
+		{ key = "silverwing", name = L["Silverwing Hold"], faction = "Alliance", subzones = { "Silverwing Hold" } },
+		{ key = "mid",        name = L["Mid"],             empty = true, subzones = { "Warsong Gulch", L["Warsong Gulch"] } },
+		{ key = "warsong",    name = L["Warsong Lumber Mill"], faction = "Horde", subzones = { "Warsong Lumber Mill" } },
 	},
 })

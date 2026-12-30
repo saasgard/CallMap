@@ -8,6 +8,7 @@
 -- The base positions and icon numbers are ones CallMap saw in real matches.
 -- They are for this picture only: a match always uses what the game reports.
 local _, ns = ...
+local L = ns.L
 
 local Demo = { units = {}, team = {}, recs = {} }
 ns.Demo = Demo
@@ -32,34 +33,34 @@ local MAPS = {
 	ArathiBasin = {
 		at = "stables", you = { 0.392, 0.300 }, size = 14, max = 1600,
 		bases = {
-			{ "stables", "Stables", 0.383, 0.279, Block(36), "ours" },
-			{ "goldmine", "Gold Mine", 0.590, 0.282, Block(16), "ours", left = 22 },
-			{ "blacksmith", "Blacksmith", 0.482, 0.444, Block(26), "theirs", left = 41 },
-			{ "lumbermill", "Lumber Mill", 0.385, 0.594, Block(21), nil },
-			{ "farm", "Farm", 0.587, 0.585, Block(31), "theirs" },
+			{ "stables", L["Stables"], 0.383, 0.279, Block(36), "ours" },
+			{ "goldmine", L["Gold Mine"], 0.590, 0.282, Block(16), "ours", left = 22 },
+			{ "blacksmith", L["Blacksmith"], 0.482, 0.444, Block(26), "theirs", left = 41 },
+			{ "lumbermill", L["Lumber Mill"], 0.385, 0.594, Block(21), nil },
+			{ "farm", L["Farm"], 0.587, 0.585, Block(31), "theirs" },
 		},
 		spots = { { 0.575, 0.300 }, { 0.470, 0.425 }, { 0.415, 0.350 }, { 0.400, 0.570 }, { 0.500, 0.465 } },
 	},
 	AlteracValley = {
 		at = "snowfall graveyard", you = { 0.458, 0.470 }, size = 30,
 		bases = {
-			{ "irondeep mine", "Irondeep Mine", 0.498, 0.103, MINE, A },
-			{ "dun baldar north bunker", "Dun Baldar North Bunker", 0.453, 0.144, TOWER, A },
-			{ "dun baldar south bunker", "Dun Baldar South Bunker", 0.441, 0.187, TOWER, A },
-			{ "stormpike aid station", "Stormpike Aid Station", 0.424, 0.157, GRAVEYARD, A },
-			{ "stormpike graveyard", "Stormpike Graveyard", 0.492, 0.148, GRAVEYARD, A },
-			{ "icewing bunker", "Icewing Bunker", 0.507, 0.310, TOWER, A },
-			{ "stonehearth graveyard", "Stonehearth Graveyard", 0.518, 0.361, GRAVEYARD, A },
-			{ "stonehearth bunker", "Stonehearth Bunker", 0.528, 0.441, TOWER, H, left = 161 },
-			{ "snowfall graveyard", "Snowfall Graveyard", 0.447, 0.456, GRAVEYARD, nil },
-			{ "iceblood graveyard", "Iceblood Graveyard", 0.516, 0.572, GRAVEYARD, H },
-			{ "iceblood tower", "Iceblood Tower", 0.484, 0.583, TOWER, A, burnt = true },
-			{ "tower point", "Tower Point", 0.502, 0.653, TOWER, A, left = 72 },
-			{ "coldtooth mine", "Coldtooth Mine", 0.466, 0.719, MINE, H },
-			{ "frostwolf graveyard", "Frostwolf Graveyard", 0.493, 0.768, GRAVEYARD, H },
-			{ "west frostwolf tower", "West Frostwolf Tower", 0.483, 0.844, TOWER, H },
-			{ "east frostwolf tower", "East Frostwolf Tower", 0.493, 0.845, TOWER, H },
-			{ "frostwolf relief hut", "Frostwolf Relief Hut", 0.492, 0.885, GRAVEYARD, H },
+			{ "irondeep mine", L["Irondeep Mine"], 0.498, 0.103, MINE, A },
+			{ "dun baldar north bunker", L["Dun Baldar North Bunker"], 0.453, 0.144, TOWER, A },
+			{ "dun baldar south bunker", L["Dun Baldar South Bunker"], 0.441, 0.187, TOWER, A },
+			{ "stormpike aid station", L["Stormpike Aid Station"], 0.424, 0.157, GRAVEYARD, A },
+			{ "stormpike graveyard", L["Stormpike Graveyard"], 0.492, 0.148, GRAVEYARD, A },
+			{ "icewing bunker", L["Icewing Bunker"], 0.507, 0.310, TOWER, A },
+			{ "stonehearth graveyard", L["Stonehearth Graveyard"], 0.518, 0.361, GRAVEYARD, A },
+			{ "stonehearth bunker", L["Stonehearth Bunker"], 0.528, 0.441, TOWER, H, left = 161 },
+			{ "snowfall graveyard", L["Snowfall Graveyard"], 0.447, 0.456, GRAVEYARD, nil },
+			{ "iceblood graveyard", L["Iceblood Graveyard"], 0.516, 0.572, GRAVEYARD, H },
+			{ "iceblood tower", L["Iceblood Tower"], 0.484, 0.583, TOWER, A, burnt = true },
+			{ "tower point", L["Tower Point"], 0.502, 0.653, TOWER, A, left = 72 },
+			{ "coldtooth mine", L["Coldtooth Mine"], 0.466, 0.719, MINE, H },
+			{ "frostwolf graveyard", L["Frostwolf Graveyard"], 0.493, 0.768, GRAVEYARD, H },
+			{ "west frostwolf tower", L["West Frostwolf Tower"], 0.483, 0.844, TOWER, H },
+			{ "east frostwolf tower", L["East Frostwolf Tower"], 0.493, 0.845, TOWER, H },
+			{ "frostwolf relief hut", L["Frostwolf Relief Hut"], 0.492, 0.885, GRAVEYARD, H },
 		},
 		spots = { { 0.505, 0.400 }, { 0.495, 0.480 }, { 0.500, 0.550 }, { 0.495, 0.635 }, { 0.470, 0.440 } },
 	},
@@ -72,10 +73,10 @@ local MAPS = {
 	DarkspearIslands = {
 		at = "cove", you = { 0.428, 0.450 }, size = 14, max = 2000,
 		bases = {
-			{ "cove", "Shipwreck Cove", 0.415, 0.434, { nil, 218, 215, 219, 216 }, "ours" },
-			{ "tower", "Abandoned Tower", 0.616, 0.452, { nil, 152, 151, 154, 153 }, "theirs", left = 34 },
-			{ "camp", "Camp", 0.421, 0.624, Block(31), "theirs" },
-			{ "ruins", "Ruins", 0.612, 0.621, { nil, 147, 146, 149, 148 }, "ours", left = 48 },
+			{ "cove", L["Shipwreck Cove"], 0.415, 0.434, { nil, 218, 215, 219, 216 }, "ours" },
+			{ "tower", L["Abandoned Tower"], 0.616, 0.452, { nil, 152, 151, 154, 153 }, "theirs", left = 34 },
+			{ "camp", L["Camp"], 0.421, 0.624, Block(31), "theirs" },
+			{ "ruins", L["Ruins"], 0.612, 0.621, { nil, 147, 146, 149, 148 }, "ours", left = 48 },
 		},
 		spots = { { 0.600, 0.470 }, { 0.510, 0.500 }, { 0.440, 0.600 }, { 0.595, 0.605 } },
 		efc = { 0.511, 0.524 },

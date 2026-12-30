@@ -7,6 +7,7 @@
 -- that popup can't be found. Our box is only anchored to the popup, never the
 -- other way round, so the popup's Enter button is left untouched.
 local _, ns = ...
+local L = ns.L
 local Util = ns.Util
 
 local QueuePop = {}
@@ -119,8 +120,9 @@ function QueuePop:Show()
 	local colour = secs <= 10 and "|cffff4040" or (secs <= 20 and "|cffffd100" or "|cff40d040")
 	local popup = Popup()
 	-- Without Blizzard's popup on screen, say which battleground it is.
-	local label = (not popup and self.name) and (self.name .. ": enter in ") or "Enter in "
-	box.text:SetText(string.format("%s%s%s|r", label, colour, Util.FormatSeconds(secs)))
+	local time = colour .. Util.FormatSeconds(secs) .. "|r"
+	box.text:SetText(not popup and self.name and string.format(L["%s: enter in %s"], self.name, time)
+		or string.format(L["Enter in %s"], time))
 	box:SetWidth(math.max(140, (box.text:GetStringWidth() or 120) + 24))
 	if popup ~= box.anchor then
 		box:ClearAllPoints()

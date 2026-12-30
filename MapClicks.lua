@@ -22,6 +22,7 @@
 -- Because the snippet's positions are fixed during combat, the map can't be
 -- panned, zoomed, moved or resized in combat while this is on (MapClicks:Frozen).
 local _, ns = ...
+local L = ns.L
 local Util = ns.Util
 
 local MapClicks = {}
@@ -158,12 +159,12 @@ function MapClicks:Init()
 	layer:SetScript("PostClick", function(btn) MapClicks:AfterEFC(btn) end)
 	layer:SetScript("OnEnter", function(btn)
 		GameTooltip:SetOwner(btn, "ANCHOR_TOP")
-		GameTooltip:SetText("Click where the enemy flag carrier is")
+		GameTooltip:SetText(L["Click where the enemy flag carrier is"])
 		for i = 1, 3 do
 			local m = btn.msgs and btn.msgs[i]
 			if m then GameTooltip:AddLine(m, 1, 1, 1) end
 		end
-		GameTooltip:AddLine("Works in combat. Drag to pan out of combat.", 0.7, 0.7, 0.7, true)
+		GameTooltip:AddLine(L["Works in combat. Drag to pan out of combat."], 0.7, 0.7, 0.7, true)
 		if btn.reason then GameTooltip:AddLine(btn.reason, 1, 0.5, 0.4, true) end
 		GameTooltip:Show()
 	end)
@@ -194,7 +195,7 @@ end
 
 function MapClicks:FrozenNotice()
 	if ns.Callouts and ns.Callouts.Flash then
-		ns.Callouts:Flash("Map view is fixed in combat (so map clicks hit the right place)", { 0.75, 0.75, 0.75 })
+		ns.Callouts:Flash(L["Map view is fixed in combat (so map clicks hit the right place)"], { 0.75, 0.75, 0.75 })
 	end
 end
 
@@ -214,9 +215,9 @@ end
 
 -- The channel calls go to now, or nil + why not.
 local function Channel()
-	if ns.Core.preview or not ns.MapData.InBattleground() then return nil, "Preview, not sent" end
+	if ns.Core.preview or not ns.MapData.InBattleground() then return nil, ns.Callouts.NOT_SENT end
 	local ch = ns.Callouts:ResolveChannel()
-	if not ch then return nil, "No battleground chat channel available" end
+	if not ch then return nil, L["No battleground chat channel available"] end
 	return ch
 end
 
@@ -280,7 +281,7 @@ function MapClicks:AfterBaseClick(hit, button)
 			b.reason = nil
 		else
 			b.armed = nil
-			b.reason = b.combatReason or "Not available"
+			b.reason = b.combatReason or L["Not available"]
 		end
 	end
 	if menu.timer then menu.timer.armed = nil end
@@ -313,7 +314,7 @@ local function HitButton(self, i)
 		local f = m and m:GetScript("OnEnter")
 		if f then f(m) end
 		if Util.InCombat() and GameTooltip:IsOwned(m) then
-			GameTooltip:AddLine("Click: calls for this base (works in combat)", 0.5, 0.8, 1, true)
+			GameTooltip:AddLine(L["Click: calls for this base (works in combat)"], 0.5, 0.8, 1, true)
 			GameTooltip:Show()
 		end
 	end)
@@ -434,7 +435,7 @@ function MapClicks:SyncLayer(want)
 		msgs[i] = name and efc and ns.Callouts:Format(name, efc) or nil
 	end
 	layer.msgs = msgs
-	layer.reason = (not channel and why) or (cooling and "Wait (anti-spam)") or nil
+	layer.reason = (not channel and why) or (cooling and L["Wait (anti-spam)"]) or nil
 	local send = channel and not cooling
 	local function Set(k, v) if layer:GetAttribute(k) ~= v then layer:SetAttribute(k, v) end end
 	Set("bgqc-y1", y1)
@@ -461,7 +462,7 @@ function MapClicks:AfterEFC(layer)
 		layer.reason = nil
 	else
 		layer.armed = nil
-		layer.reason = layer.reason or (layer.msgs and layer.msgs[i] and ("Preview, not sent: " .. layer.msgs[i])) or "Not available"
+		layer.reason = layer.reason or (layer.msgs and layer.msgs[i] and (ns.Callouts.NOT_SENT .. ": " .. layer.msgs[i])) or L["Not available"]
 	end
 	ns.Callouts:AfterClick(layer)
 end

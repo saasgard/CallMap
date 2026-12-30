@@ -9,6 +9,7 @@
 -- once, the marker shows Blizzard's own icon on a plain disc.
 -- radius: starting value in yards, not a measured capture area.
 local _, ns = ...
+local L = ns.L
 
 -- The game's icon numbers for AV objectives on Forever, as BattlegroundMapForever
 -- 6.1.8 (MIT, me0wg4ming) reports seeing them in matches. Not yet seen by us.
@@ -43,7 +44,7 @@ local mapDetail = {
 ns.MapConfig.Register({
 	id = "AlteracValley",
 	short = "av",
-	title = "Alterac Valley",
+	title = L["Alterac Valley"],
 	kind = "objectives",
 	anyPOI = true,
 	-- 30 original, 2197 Korrak's Revenge

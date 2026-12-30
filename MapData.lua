@@ -91,6 +91,12 @@ function MapData.ResolveMapID(preview)
 	if id then return id, "preview" end
 end
 
+-- "Alliance" and "Horde" are the ids used in the code; this is what is shown.
+local FACTION_NAMES = { Alliance = ns.L["Alliance"], Horde = ns.L["Horde"] }
+function MapData.FactionName(faction)
+	return FACTION_NAMES[faction] or faction
+end
+
 -- "Alliance" / "Horde" / nil for the player's battleground team.
 function MapData.PlayerFaction()
 	local faction = Util.Plain(UnitFactionGroup("player"))

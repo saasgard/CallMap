@@ -1,3 +1,8 @@
+# CallMap 1.1.0
+
+- CallMap can be translated. All its text is in `Locales/enUS.lua`, with the steps at the top of the file. The game's language decides which one you see, and anything not translated yet shows in English.
+- Button texts and calls you have not changed follow the translation. The ones you wrote yourself stay.
+
 # CallMap 1.0.4
 
 - Arathi Basin: calls from inside the mine say "Gold Mine" again. The game names that building "Riverglades", and CallMap posted that name.

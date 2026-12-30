@@ -8,6 +8,7 @@
 -- Blizzard's own POI icon is drawn in the middle of each marker, so the
 -- client's view of the base is always visible even if our reading is wrong.
 local _, ns = ...
+local L = ns.L
 local Util, Config, MapData = ns.Util, ns.Config, ns.MapData
 
 local Objectives = {}
@@ -30,8 +31,8 @@ end
 local function TeamWord(faction)
 	local mine = MapData.PlayerFaction()
 	if not faction then return "?" end
-	if mine then return faction == mine and "Ours" or "Theirs" end
-	return faction
+	if mine then return faction == mine and L["Ours"] or L["Theirs"] end
+	return MapData.FactionName(faction)
 end
 
 function Objectives:Create(overlay)
@@ -196,12 +197,12 @@ function Objectives:BuildZones()
 end
 
 -- Name used in calls and the title. Warsong Gulch bases are said from your side:
--- "Our base" / "Enemy base" (the area keeps its real name for detection).
+-- L["Our base"] / L["Enemy base"] (the area keeps its real name for detection).
 function Objectives.CallName(rec)
 	if not rec then return nil end
 	if rec.zone and rec.faction then
 		local mine = ns.MapData.PlayerFaction()
-		if mine then return rec.faction == mine and "Our base" or "Enemy base" end
+		if mine then return rec.faction == mine and L["Our base"] or L["Enemy base"] end
 	end
 	return rec.name
 end
@@ -708,27 +709,27 @@ function Objectives:ShowTooltip(m)
 	GameTooltip:SetText(rec.name)
 	local line
 	if rec.state == "owned" then
-		line = "Held by " .. TeamWord(rec.faction)
+		line = string.format(L["Held by %s"], TeamWord(rec.faction))
 	elseif rec.state == "contested" then
 		local left, source = self:SecondsLeft(rec)
-		line = "Contested by " .. TeamWord(rec.faction)
+		line = string.format(L["Contested by %s"], TeamWord(rec.faction))
 		if left then
 			line = line .. " - " .. Util.FormatSeconds(left)
-			if source == "estimate" then line = line .. " (estimated)" end
+			if source == "estimate" then line = line .. " " .. L["(estimated)"] end
 		else
-			line = line .. " - started before you arrived, time unknown"
+			line = line .. " - " .. L["started before you arrived, time unknown"]
 		end
 	elseif rec.state == "neutral" then
-		line = "Neutral"
+		line = L["Neutral"]
 	elseif rec.state == "destroyed" then
-		line = "Destroyed" .. (rec.faction and (" by " .. TeamWord(rec.faction)) or "")
+		line = rec.faction and string.format(L["Destroyed by %s"], TeamWord(rec.faction)) or L["Destroyed"]
 	else
-		line = "Ownership not reported"
+		line = L["Ownership not reported"]
 	end
 	GameTooltip:AddLine(line, 1, 1, 1)
 	if rec.description then GameTooltip:AddLine(rec.description, 0.7, 0.7, 0.7, true) end
-	GameTooltip:AddLine("Left-click: call this base", 0.5, 0.8, 1)
-	GameTooltip:AddLine("Right-click: I'm at this base", 0.5, 0.8, 1)
+	GameTooltip:AddLine(L["Left-click: call this base"], 0.5, 0.8, 1)
+	GameTooltip:AddLine(L["Right-click: I'm at this base"], 0.5, 0.8, 1)
 	GameTooltip:Show()
 end
 
@@ -736,7 +737,7 @@ function Objectives:StatusText()
 	if not self.mapID then return nil end
 	if (self.count or 0) == 0 then
 		if self.config and self.config.kind == "flags" then return nil end
-		return MapData.InBattleground() and "|cff999999Objectives not reported yet|r" or nil
+		return MapData.InBattleground() and ("|cff999999" .. L["Objectives not reported yet"] .. "|r") or nil
 	end
 	local unknown = 0
 	for i = 1, self.count do
@@ -744,7 +745,7 @@ function Objectives:StatusText()
 	end
 	if unknown > 0 then
 		-- Short, so it fits under a narrow map; the tooltip of each grey marker says more.
-		return "|cff999999" .. unknown .. " unknown|r"
+		return "|cff999999" .. string.format(L["%d unknown"], unknown) .. "|r"
 	end
 end
 

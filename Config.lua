@@ -1,5 +1,6 @@
 -- CallMap: defaults and saved settings.
 local _, ns = ...
+local L = ns.L
 local Util = ns.Util
 
 local Config = {}
@@ -26,21 +27,21 @@ Config.INDICATOR_RING = "WhiteCircle-RaidBlips"
 Config.PLAYER_CENTER = "auctionhouse-icon-coin-gold"
 Config.PLAYER_CENTER_SCALE = 0.55
 
-Config.TEAM_STYLES = { dot = "Class-coloured dots", classicon = "Class icons", portrait = "Portraits (needs readable positions)" }
-Config.NAME_MODES = { always = "Always (needs readable positions)", hover = "On mouseover", hidden = "Hidden" }
-Config.STATUS_LOOKS = { normal = "Same as alive", dim = "Darker", fade = "Faded", grey = "Grey", hide = "Hidden" }
+Config.TEAM_STYLES = { dot = L["Class-coloured dots"], classicon = L["Class icons"], portrait = L["Portraits (needs readable positions)"] }
+Config.NAME_MODES = { always = L["Always (needs readable positions)"], hover = L["On mouseover"], hidden = L["Hidden"] }
+Config.STATUS_LOOKS = { normal = L["Same as alive"], dim = L["Darker"], fade = L["Faded"], grey = L["Grey"], hide = L["Hidden"] }
 
 -- Button colour presets (Settings > Buttons > Colour).
 Config.BUTTON_COLORS = {
-	red    = { label = "Red",    rgb = { 0.30, 0.12, 0.10 } },
-	orange = { label = "Orange", rgb = { 0.40, 0.22, 0.05 } },
-	yellow = { label = "Yellow", rgb = { 0.38, 0.33, 0.05 } },
-	green  = { label = "Green",  rgb = { 0.13, 0.36, 0.18 } },
-	blue   = { label = "Blue",   rgb = { 0.12, 0.25, 0.45 } },
-	purple = { label = "Purple", rgb = { 0.30, 0.15, 0.40 } },
-	grey   = { label = "Grey",   rgb = { 0.25, 0.25, 0.27 } },
-	amber  = { label = "Amber",  rgb = { 0.48, 0.32, 0.02 } },
-	darkred = { label = "Dark red", rgb = { 0.20, 0.04, 0.04 } },
+	red    = { label = L["Red"],    rgb = { 0.30, 0.12, 0.10 } },
+	orange = { label = L["Orange"], rgb = { 0.40, 0.22, 0.05 } },
+	yellow = { label = L["Yellow"], rgb = { 0.38, 0.33, 0.05 } },
+	green  = { label = L["Green"],  rgb = { 0.13, 0.36, 0.18 } },
+	blue   = { label = L["Blue"],   rgb = { 0.12, 0.25, 0.45 } },
+	purple = { label = L["Purple"], rgb = { 0.30, 0.15, 0.40 } },
+	grey   = { label = L["Grey"],   rgb = { 0.25, 0.25, 0.27 } },
+	amber  = { label = L["Amber"],  rgb = { 0.48, 0.32, 0.02 } },
+	darkred = { label = L["Dark red"], rgb = { 0.20, 0.04, 0.04 } },
 }
 Config.BUTTON_COLOR_ORDER = { "red", "darkred", "orange", "amber", "yellow", "green", "blue", "purple", "grey" }
 
@@ -48,22 +49,41 @@ Config.BUTTON_COLOR_ORDER = { "red", "darkred", "orange", "amber", "yellow", "gr
 -- maps: which battlegrounds show the call (nil = the ones whose config lists it).
 Config.CALLS = {
 	-- label: text on the button. say: the call in the chat message ("[Farm] 2 INC").
-	{ id = "efc",  label = "EFC",     color = "purple", note = "WSG / Darkspear: where the enemy flag carrier is (from the flag on the map, else your spot)" },
-	{ id = "fc",   label = "HELP FC", color = "blue",   note = "WSG / Darkspear: our flag carrier needs help (at the carrier, else your spot)" },
-	{ id = "inc1", label = "1",  say = "1 INC" },
-	{ id = "inc2", label = "2",  say = "2 INC" },
-	{ id = "inc3", label = "3",  say = "3 INC" },
-	{ id = "inc4", label = "4",  say = "4 INC" },
-	{ id = "inc5", label = "5+", say = "5+ INC" },
-	{ id = "inc10", label = "10+", say = "10+ INC", note = "Alterac Valley: a raid-sized group" },
+	-- en: the English call, to know an untouched text saved before translations.
+	{ id = "efc",  label = L["EFC"], en = "EFC", color = "purple", note = "WSG / Darkspear: where the enemy flag carrier is (from the flag on the map, else your spot)" },
+	{ id = "fc",   label = L["HELP FC"], en = "HELP FC", color = "blue",   note = "WSG / Darkspear: our flag carrier needs help (at the carrier, else your spot)" },
+	{ id = "inc1", label = "1",  say = L["1 INC"], en = "1 INC" },
+	{ id = "inc2", label = "2",  say = L["2 INC"], en = "2 INC" },
+	{ id = "inc3", label = "3",  say = L["3 INC"], en = "3 INC" },
+	{ id = "inc4", label = "4",  say = L["4 INC"], en = "4 INC" },
+	{ id = "inc5", label = "5+", say = L["5+ INC"], en = "5+ INC" },
+	{ id = "inc10", label = "10+", say = L["10+ INC"], en = "10+ INC", note = "Alterac Valley: a raid-sized group" },
 	-- row = 2: the second row by default. Each battleground can set its own (secondRow).
-	{ id = "safe", label = "SAFE", row = 2 },
-	{ id = "help", label = "HELP", color = "amber" },
-	{ id = "lost", label = "LOST", color = "darkred", row = 2 },
+	{ id = "safe", label = L["SAFE"], en = "SAFE", row = 2 },
+	{ id = "help", label = L["HELP"], en = "HELP", color = "amber" },
+	{ id = "lost", label = L["LOST"], en = "LOST", color = "darkred", row = 2 },
 }
 
 function Config.SayDefault(c)
 	return c.say or c.label
+end
+
+-- Button and call texts are saved, so an untouched text would stay in the old
+-- language when a translation arrives or the game's language changes. The
+-- defaults they came from are saved too: a text still equal to its default
+-- follows the new default, one the player wrote stays.
+local function FollowLanguage(callouts)
+	local was = type(callouts.defaultTexts) == "table" and callouts.defaultTexts or {}
+	local now = {}
+	for _, c in ipairs(Config.CALLS) do
+		local e = callouts.buttons[c.id]
+		local old = was[c.id] or { label = c.say and c.label or c.en, say = c.en }
+		local label, say = c.label, Config.SayDefault(c)
+		if e.label == old.label then e.label = label end
+		if e.say == old.say then e.say = say end
+		now[c.id] = { label = label, say = say }
+	end
+	callouts.defaultTexts = now
 end
 
 -- Labels up to 0.6.0 were the message text too ("1 INC").
@@ -223,6 +243,7 @@ function Config.Init()
 	if not Config.STATUS_LOOKS[m.dead] then m.dead = "dim" end
 	if not Config.STATUS_LOOKS[m.offline] then m.offline = "fade" end
 	m.dimDead = nil
+	FollowLanguage(ns.db.callouts)
 	-- Button settings: keep valid ids, unique orders 1..6, known colours, non-empty labels.
 	local b = ns.db.callouts.buttons
 	local used = {}

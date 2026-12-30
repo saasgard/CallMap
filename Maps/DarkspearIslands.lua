@@ -14,11 +14,12 @@
 --     Who carries it is read from the announcements; the exact wording is not
 --     known yet, so that line only appears once a flag announcement is recognised.
 local _, ns = ...
+local L = ns.L
 
 ns.MapConfig.Register({
 	id = "DarkspearIslands",
 	short = "di",
-	title = "Darkspear Islands",
+	title = L["Darkspear Islands"],
 	kind = "bases",
 	anyPOI = true,
 	scoring = true, -- resources race to 2000: estimated winner in the title (Score.lua)
