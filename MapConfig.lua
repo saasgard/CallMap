@@ -19,6 +19,8 @@ ns.MapConfig = MapConfig
 	mapIDs        uiMapID candidates, only used when GetBestMapForUnit gives nothing and for preview
 	kind          "bases" (AB), "flags" (WSG), "objectives" (AV): changes markers and status
 	objectives    list of { key, iconBlock?, names = {...}, radius? } for known POIs
+	              subzones / areaIDs: other area names the game uses at that base (English
+	              names, and AreaTable ids whose name is read in the player's language)
 	anyPOI        true: every POI the client reports is an objective (keyed by its name)
 	zones         list of { key, name, subzones = {...}, empty = true? }: callout areas
 	              with no map icon (WSG). empty = used when the subzone text is blank.

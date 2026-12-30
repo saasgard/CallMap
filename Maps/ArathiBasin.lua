@@ -53,7 +53,10 @@ ns.MapConfig.Register({
 	secondRow = { "safe", "lost" },
 	objectives = {
 		{ key = "stables",    iconBlock = 36, names = { "Stables" } },
-		{ key = "goldmine",   iconBlock = 16, names = { "Gold Mine", "Mine" } },
+		-- The mine building is shared with the Riverglades zone and brings its names
+		-- along: inside it the game says "Riverglades" (area 16591) instead of "Gold Mine".
+		{ key = "goldmine",   iconBlock = 16, names = { "Gold Mine", "Mine" },
+			subzones = { "Riverglades", "Farholde Iron Mine" }, areaIDs = { 16591 } },
 		{ key = "blacksmith", iconBlock = 26, names = { "Blacksmith" } },
 		{ key = "lumbermill", iconBlock = 21, names = { "Lumber Mill" } },
 		{ key = "farm",       iconBlock = 31, names = { "Farm" } },

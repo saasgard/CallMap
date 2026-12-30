@@ -101,6 +101,23 @@ function Detector:FromPosition(cfg, mapID)
 	return false -- position known, not at any base
 end
 
+-- Other area names the config lists for a base (Arathi Basin's mine).
+local function ConfigArea(cfg, key, lower)
+	local o = cfg and key and cfg.byKey[key]
+	if not o then return false end
+	for _, name in ipairs(o.subzones or {}) do
+		if name:lower() == lower then return true end
+	end
+	if C_Map and C_Map.GetAreaInfo then
+		for _, id in ipairs(o.areaIDs or {}) do
+			local ok, name = pcall(C_Map.GetAreaInfo, id)
+			name = ok and Util.Plain(name)
+			if type(name) == "string" and name:lower() == lower then return true end
+		end
+	end
+	return false
+end
+
 -- Candidate from the subzone name.
 function Detector:FromSubzone()
 	local text = Util.Plain(GetSubZoneText())
@@ -118,11 +135,13 @@ function Detector:FromSubzone()
 	end
 	local lower = text:lower()
 	local alias = ns.db.detection.aliases[lower]
+	local cfg = MapConfig.Current()
 	for _, rec in ipairs(list) do
 		if (rec.name and rec.name:lower() == lower) or (alias and rec.key == alias) then return rec end
 		for _, sz in ipairs(rec.subzones or {}) do
 			if sz:lower() == lower then return rec end
 		end
+		if ConfigArea(cfg, rec.key, lower) then return rec end
 	end
 	return false -- a named area, but not a base
 end

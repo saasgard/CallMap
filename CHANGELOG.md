@@ -1,3 +1,7 @@
+# CallMap 1.0.4
+
+- Arathi Basin: calls from inside the mine say "Gold Mine" again. The game names that building "Riverglades", and CallMap posted that name.
+
 # CallMap 1.0.3
 
 - CallMap has its own settings window. Open it with `/cm options`, or with the button under Esc > Options > AddOns > CallMap. The settings are sorted again: Battlegrounds, Window, Players, Bases and flags, Buttons, Chat. Yours are kept.
